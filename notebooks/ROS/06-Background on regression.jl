@@ -1,0 +1,559 @@
+### A Pluto.jl notebook ###
+# v0.19.36
+
+using Markdown
+using InteractiveUtils
+
+# ╔═╡ 1271ba57-93ff-4ef7-bfff-15c39a034b2c
+using Pkg
+
+# ╔═╡ 53728a51-46ed-4449-8392-366f7a96569f
+Pkg.activate(expanduser("~/.julia/dev/RegressionAndOtherStoriesTuringPluto"))
+
+# ╔═╡ 71cd8293-8c62-42b3-a33e-def5f7192160
+begin
+	# Specific to this notebook
+    using GLM
+	using Statistics
+
+	# Graphics related
+    using CairoMakie
+
+	# Common data files and functions
+	using RegressionAndOtherStoriesTuringPlutoSupport
+end
+
+# ╔═╡ a0fa3631-557c-4bb4-8862-cd21e24655e1
+md"## See chapter 6 in Regression and Other Stories.\n\n###### The Stan models of the RegressionAndOtherStoriesCmdStanPluto notebook, translated to Turing.jl. The Stan versions are compared with the translations at the end of the notebook."
+
+# ╔═╡ 5a68738d-8f8f-44b1-af3c-f3ceed14d82b
+md" ##### Widen the notebook."
+
+# ╔═╡ f96ef9cd-c3e2-4796-af8c-e5d94198fd6b
+html"""
+<style>
+	main {
+		margin: 0 auto;
+		max-width: 2000px;
+    	padding-left: max(160px, 10%);
+    	padding-right: max(160px, 10%);
+	}
+</style>
+"""
+
+# ╔═╡ 5356fcee-dada-48dd-b422-bed4b5595470
+md"##### A typical set of Julia packages to include in notebooks."
+
+# ╔═╡ 8dba464a-3eb7-43e5-8324-85b938be6d51
+md" ### 6.1 Regression models."
+
+# ╔═╡ 326e0fc7-978b-42ae-b532-bdafb0a4948a
+md"### 6.2 Fitting a simple regression to fake data."
+
+# ╔═╡ 30832e8b-0642-447b-b281-207d7c4d73f4
+let
+	n = 20
+	x = LinRange(1, n, 20)
+	a = 0.2
+	b = 0.3
+	sigma = 0.5
+	y = a .+ b .* x .+ rand(Normal(0, sigma), n)
+	global fake = DataFrame(x=x, y=y)
+end
+
+# ╔═╡ 4c132847-fac0-4547-812a-58b4022d380d
+stan6_1 = "
+data {
+	int N;
+	vector[N] x;
+	vector[N] y;
+}
+parameters {
+	real a;
+	real b;
+	real<lower=0> sigma;
+}
+model {
+	vector[N] mu;
+	a ~ uniform(-2, 2);
+	b ~ uniform(-2, 2);
+	sigma ~ uniform(0, 10);
+	mu = a + b * x;
+	y ~ normal(mu, sigma);
+}";
+
+# ╔═╡ 5b9f0704-97ad-46df-a77d-6e76545cc5f9
+md"
+!!! note
+
+The Stan program gives `a`, `b` and `sigma` uniform priors without declaring their bounds; Stan then rejects values outside them. The translation declares the bounds, so the sampler stays inside them; the posterior is the same."
+
+# ╔═╡ 1656a64f-324d-48c4-b8b2-d6e6a81de9c5
+@model function m6_1(x, y)
+	a ~ Uniform(-2, 2)
+	b ~ Uniform(-2, 2)
+	sigma ~ Uniform(0, 10)
+	for i in eachindex(y)
+		y[i] ~ Normal(a + b * x[i], sigma)
+	end
+end;
+
+# ╔═╡ 935a98a4-c777-4349-97ea-1c961becb4c4
+begin
+	chn6_1 = turing_sample(m6_1(collect(fake.x), fake.y); rng = Xoshiro(1))
+	turing_summary(chn6_1)
+end
+
+# ╔═╡ 1cd81462-2ed3-4b23-90c6-fdb4e3a6f143
+begin
+	post6_1 = posterior_df(chn6_1)
+	ms6_1 = model_summary(post6_1, [:a, :b, :sigma])
+end
+
+# ╔═╡ 08be202b-f618-4a7f-a48a-5618b19495f5
+let
+	f = Figure(; size=default_figure_resolution)
+	
+	ax = Axis(f[1, 1]; title="Data and fitted regression line", xlabel="x", ylabel="y")
+	scatter!(fake.x, fake.y)
+	x = 1:0.01:20
+	y = summary_value(ms6_1, :a, :mean) .+  summary_value(ms6_1, :b, :mean) .* x
+	lines!(x, y)
+	â = round(summary_value(ms6_1, :a, :mean); digits=2)
+	b̂ = round(summary_value(ms6_1, :b, :mean); digits=2)
+	text!(5, 0.8; text="y = $(â) + $(b̂) * x + ϵ")
+	
+	ax = Axis(f[1, 2]; title="Data and fitted regression line", subtitle="(using the link() function)",
+		xlabel="x", ylabel="y")
+	scatter!(fake.x, fake.y)
+	xrange = LinRange(1, 20, 200)
+	y = mean.(link(post6_1, (r,x) -> r.a + x * r.b, xrange))
+	lines!(xrange, y)
+	text!(5, 0.8; text="y = $(â) + $(b̂) * x + ϵ")
+	
+	current_figure()
+end
+
+# ╔═╡ 9a2ec98b-6f45-4bc2-8ac0-5d6337cfb644
+DataFrame(parameters = Symbol.(names(post6_1)), simulated = [0.2, 0.3, 0.5], median = ms6_1[:, :median], mad_sd = ms6_1[:, :mad_sd])
+
+# ╔═╡ bc877661-9aa0-425d-88e0-b82239c2552c
+md" ### 6.3 Interpret coefficients as comparisons, not effects."
+
+# ╔═╡ 6e6c65b3-f7ad-4a7f-91fd-f065e7bd7ffe
+begin
+	earnings = CSV.read(ros_datadir("Earnings", "earnings.csv"), DataFrame)
+	earnings[:, [:earnk, :height, :male]]
+end
+
+# ╔═╡ 197b0a6a-7c1c-4aad-b9ba-5743c02169fc
+describe(earnings[:, [:earnk, :height, :male]])
+
+# ╔═╡ 21eb651a-8914-4217-bdef-f60badd30d9c
+stan6_2 = "
+data {
+	int N;
+	vector[N] male;
+	vector[N] height;
+	vector[N] earnk;
+}
+parameters {
+	real a;
+	real b;
+	real c;
+	real<lower=0> sigma;
+}
+model {
+	vector[N] mu;
+	sigma ~ exponential(1);
+	mu = a + b * height + c * male;
+	earnk ~ normal(mu, sigma);
+}";
+
+# ╔═╡ eec9a07a-09e0-400b-a0b1-df32d77e54fc
+@model function m6_2(height, male, earnk)
+	a ~ Flat()
+	b ~ Flat()
+	c ~ Flat()
+	sigma ~ Exponential(1)
+	for i in eachindex(earnk)
+		earnk[i] ~ Normal(a + b * height[i] + c * male[i], sigma)
+	end
+end;
+
+# ╔═╡ 7380d502-c123-4167-a1fa-4d27c27ff140
+begin
+	chn6_2 = turing_sample(m6_2(earnings.height, earnings.male, earnings.earnk); rng = Xoshiro(1))
+	turing_summary(chn6_2)
+end
+
+# ╔═╡ f43ce0c2-a77f-4230-af27-85f46d3f10b7
+begin
+	post6_2 = posterior_df(chn6_2)
+	ms6_2 = model_summary(post6_2, [:a, :b, :c, :sigma])
+end
+
+# ╔═╡ 9727012b-1b76-4cde-84ef-bdd7bfa4b025
+let
+	â, b̂, ĉ = round.(ms6_2[:, :mean]; digits=2)
+
+	fig = Figure(; size=default_figure_resolution)
+	
+	ax = Axis(fig[1, 1]; title="Earnings for males", subtitle="earnk = $(round(ĉ + â; digits=2)) + $(b̂) * mheight + ϵ")
+	m = sort(earnings[earnings.male .== 1, [:height, :earnk]])
+	scatter!(m.height, m.earnk)
+	mheight_range = LinRange(minimum(m.height), maximum(m.height), 200)
+	earnk = mean.(link(post6_2, (r,x) -> r.c + r.a + x * r.b, mheight_range))
+
+	#earnk = summary_value(ms6_2, :c, "mean") + summary_value(ms6_2, :a, "mean") .+  summary_value(ms6_2, :b, "mean") .* mheight
+	lines!(mheight_range, earnk; color=:darkred)
+
+	ax = Axis(fig[1, 2]; title="Earnings for females", subtitle="earnk = $(â) + $(b̂) * fheight + ϵ")
+	f = sort(earnings[earnings.male .== 0, [:height, :earnk]])
+	scatter!(f.height, f.earnk)
+	fheight_range = LinRange(minimum(f.height), maximum(f.height), 200)
+	earnk = mean.(link(post6_2, (r,x) -> r.a + x * r.b, fheight_range))
+	lines!(fheight_range, earnk; color=:darkred)
+
+	fig
+end	
+
+# ╔═╡ ec3f566f-278c-4342-a365-db379b7d54aa
+R2 = 1 - summary_value(ms6_2, :sigma, :mean)^2 / std(earnings.earnk)^2
+
+# ╔═╡ c752672e-56de-4498-a85d-e3dffdc254d6
+md" ### 6.4 Historical origins of regression."
+
+# ╔═╡ f5563ff5-1468-4719-aca6-d84c75b9a596
+stan6_3 = "
+data {
+	int N;
+	vector[N] m_height;
+	vector[N] d_height;
+}
+parameters {
+	real a;
+	real b;
+	real<lower=0> sigma;
+}
+model {
+	vector[N] mu;
+	sigma ~ exponential(1);
+	mu = a + b * m_height;
+	d_height ~ normal(mu, sigma);
+}";
+
+# ╔═╡ db99f612-77b4-4639-892b-389a20c0ae83
+heights = CSV.read(ros_datadir("PearsonLee", "heights.csv"), DataFrame)
+
+# ╔═╡ 3288eba1-8ffa-45c2-951b-b4c9cf6fdf02
+@model function m6_3(m_height, d_height)
+	a ~ Flat()
+	b ~ Flat()
+	sigma ~ Exponential(1)
+	for i in eachindex(d_height)
+		d_height[i] ~ Normal(a + b * m_height[i], sigma)
+	end
+end;
+
+# ╔═╡ ed64e45a-7153-45c9-a932-2108b3e51757
+begin
+	chn6_3 = turing_sample(m6_3(heights.mother_height, heights.daughter_height); rng = Xoshiro(1))
+	turing_summary(chn6_3)
+end
+
+# ╔═╡ f549f068-87e5-485d-bb9f-58d1cc2e15f4
+begin
+	post6_3 = posterior_df(chn6_3)
+	ms6_3 = model_summary(post6_3, [:a, :b, :sigma])
+end
+
+# ╔═╡ 1e38322c-821f-45a5-aad9-d4c114ae37b7
+let
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="Mothers' and daughters' heights,\naverage of data, and fitted regression line",
+		xlabel="Mother's height (inches)", ylabel="Adult daughter's height (inches)")
+	xlims!(ax, 51, 74)
+	scatter!(jitter.(heights.mother_height), jitter.(heights.daughter_height); markersize=3)
+	x_range = LinRange(51, 74, 100)
+	lines!(x_range, mean.(link(post6_3, (r, x) -> r.a + r.b * x, x_range)); color=:darkred)
+	scatter!([mean(heights.mother_height)], [mean(heights.daughter_height)]; markersize=20)
+	f
+end
+
+# ╔═╡ 444766e8-86b9-496b-8b11-979b08fa842e
+let
+	m̄ = mean(heights.mother_height)
+	d̄ = mean(heights.daughter_height)
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="The fitted regression line and the average of the data",
+		xlabel="Mother's height (inches)", ylabel="Adult daughter's height (inches)")
+	limits!(ax, 54, 72, 54, 72)
+	xrange = LinRange(54, 72, 100)
+	lines!(xrange, 30 .+ 0.54 .* xrange)
+	lines!([m̄, m̄], [54, d̄]; color=:grey, linestyle=:dash)
+	lines!([54, m̄], [d̄, d̄]; color=:grey, linestyle=:dash)
+	scatter!([m̄], [d̄]; markersize=15, color=:black)
+	text!(m̄ + 0.2, 54.3; text="$(round(m̄; digits=1))")
+	text!(54.2, d̄ + 0.2; text="$(round(d̄; digits=1))")
+	text!(55, 70; text="y = 30 + 0.54 x")
+	text!(55, 69; text="Equivalently, y = 63.9 + 0.54 * (x - 62.5)")
+	f
+end
+
+# ╔═╡ ae86b798-1d42-4bf0-8bde-7d4c922a48fd
+let
+	m̄ = mean(heights.mother_height)
+	d̄ = mean(heights.daughter_height)
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="The line, y = 30 + 0.54 x", xlabel="x", ylabel="y")
+	limits!(ax, 0, 100, 0, 100)
+	xrange = LinRange(0, 100, 100)
+	lines!(xrange, 30 .+ 0.54 .* xrange)
+	scatter!([0], [30]; color=:black)
+	text!(2, 32; text="intercept 30")
+	text!(50, 50; text="slope 0.54")
+	ax = Axis(f[1, 2]; title="The line, y = 30 + 0.54 x, in the context of the data",
+		xlabel="Mother's height (inches)", ylabel="Adult daughter's height (inches)")
+	limits!(ax, 0, 75, 0, 75)
+	scatter!(jitter.(heights.mother_height), jitter.(heights.daughter_height); markersize=2)
+	xrange = LinRange(0, 75, 100)
+	lines!(xrange, 30 .+ 0.54 .* xrange)
+	scatter!([0], [30]; color=:black)
+	text!(2, 32; text="intercept 30")
+	scatter!([m̄], [d̄]; markersize=12, color=:black)
+	f
+end
+
+# ╔═╡ 3ffe7a75-ebd5-4194-ab15-e7827ced581d
+stan6_4 = "
+data {
+	int N;
+	vector[N] m;
+	vector[N] d;
+}
+parameters {
+	real a;
+	real b;
+	real<lower=0> sigma;
+}
+model {
+	vector[N] mu;
+	a ~ normal(25, 3);
+	b ~ normal(0, 0.5);
+	sigma ~ exponential(1);
+	mu = a + b * m;
+	d ~ normal(mu, sigma);
+}";
+
+# ╔═╡ d3da4b65-dbd7-4bd9-9ab9-70b1a33b9728
+@model function m6_4(m, d)
+	a ~ Normal(25, 3)
+	b ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(d)
+		d[i] ~ Normal(a + b * m[i], sigma)
+	end
+end;
+
+# ╔═╡ 10304dad-12f5-48b1-9c94-cecc50099a0f
+begin
+	chn6_4 = turing_sample(m6_4(heights.mother_height, heights.daughter_height); rng = Xoshiro(1))
+	turing_summary(chn6_4)
+end
+
+# ╔═╡ 4beb91af-f91a-490b-b701-2637c90d1d57
+begin
+	post6_4 = posterior_df(chn6_4)
+	ms6_4 = model_summary(post6_4, [:a, :b, :sigma])
+end
+
+# ╔═╡ 1a132ed9-3ff5-42d2-bb63-642958abc5ce
+plot_chains(post6_4, [:a, :b, :sigma])
+
+# ╔═╡ aa015e5a-88ca-4699-8f39-d0c54d8679e5
+trankplot(post6_4, "b")
+
+# ╔═╡ 2bd08619-ccd4-4ade-8d40-955c5fcd3fc2
+md" ###### This model, with priors on a and b, is not in the book. Its chains mix well (R-hat close to 1), but the effective sample sizes are only about 1/3 of the draws: with the predictor not centered, a and b are strongly correlated."
+
+# ╔═╡ 4c04253e-cb54-4f46-817e-af76053eef16
+md" ### 6.5 The paradox of regression to the mean."
+
+# ╔═╡ aee6f37f-2a8a-451b-96e4-ec4eeb852b20
+let
+	n = 1000
+	true_ability = rand(Normal(50, 10), n)
+	noise_1 = rand(Normal(0, 10), n)
+	noise_2 = rand(Normal(0, 10), n)
+	midterm = true_ability + noise_1
+	final = true_ability + noise_2
+	global exams = DataFrame(midterm=midterm, final=final)
+end
+
+# ╔═╡ f8c21752-1dc5-4a41-90d6-796b83d80848
+stan6_5 = "
+data {
+	int N;
+	vector[N] midterm;
+	vector[N] final;
+}
+parameters {
+	real a;
+	real b;
+	real<lower=0> sigma;
+}
+model {
+	vector[N] mu;
+	sigma ~ exponential(1);
+	mu = a + b * midterm;
+	final ~ normal(mu, sigma);
+}";
+
+# ╔═╡ 6fd56eba-a6a6-4696-90d8-030502ab0f4a
+@model function m6_5(midterm, final)
+	a ~ Flat()
+	b ~ Flat()
+	sigma ~ Exponential(1)
+	for i in eachindex(final)
+		final[i] ~ Normal(a + b * midterm[i], sigma)
+	end
+end;
+
+# ╔═╡ d1f7acb2-9d88-42e9-8026-270b98aacb5d
+begin
+	chn6_5 = turing_sample(m6_5(exams.midterm, exams.final); rng = Xoshiro(1))
+	turing_summary(chn6_5)
+end
+
+# ╔═╡ 381d3341-e789-4ca4-98ab-7f980cbd6745
+begin
+	post6_5 = posterior_df(chn6_5)
+	ms6_5 = model_summary(post6_5, [:a, :b, :sigma])
+end
+
+# ╔═╡ e00c70df-2bd9-4b24-812e-5a76cde260cd
+let
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; xlabel="Midterm exam score", ylabel="Final exam score")
+	limits!(ax, 0, 100, 0, 100)
+	scatter!(exams.midterm, exams.final; markersize=5)
+	x = 0:100
+	lines!(x, summary_value(ms6_5, :a, :median) .+ summary_value(ms6_5, :b, :median) .* x; color=:darkred)
+	f
+end
+
+# ╔═╡ 88d94dea-e294-48d6-a3dc-d16a02f6c58f
+md" ## Comparison with Stan.\n\n###### The Stan programs of the CmdStan notebook, run with CmdStan.jl, next to the Turing results: `z` is the difference of the posterior means in units of Stan's posterior sd. Set `ROS_STAN=true` (and have a CmdStan installation) to run it."
+
+# ╔═╡ 24d87e79-aa7f-4832-8de1-c338c8864c61
+# Set to true to fit the Stan models and compare them with the translations
+# (needs CmdStan.jl and a CmdStan installation). The notebook tests set it with
+# the environment variable ROS_STAN=true.
+compare_stan = get(ENV, "ROS_STAN", "false") == "true"
+
+# ╔═╡ bbd0b8cd-bab4-4840-ae53-e2d825eba197
+if compare_stan
+	using CmdStan
+end
+
+# ╔═╡ 77187188-1d7d-4d61-8b4a-9ea7c5537cc0
+if compare_stan
+	res6_1 = compare_with_stan("m6.1", stan6_1, (N = nrow(fake), x = fake.x, y = fake.y), post6_1)
+	res6_1.comparison
+end
+
+# ╔═╡ 145c501c-ba8b-4592-a5cc-d731170cf430
+if compare_stan
+	res6_2 = compare_with_stan("m6.2", stan6_2, (N = nrow(earnings), height = earnings.height, male = earnings.male, earnk = earnings.earnk), post6_2)
+	res6_2.comparison
+end
+
+# ╔═╡ 9c34a48a-d747-4f03-81e1-b3bc25a3524e
+if compare_stan
+	res6_3 = compare_with_stan("m6.3", stan6_3, (N = nrow(heights), m_height = heights.mother_height, d_height = heights.daughter_height), post6_3)
+	res6_3.comparison
+end
+
+# ╔═╡ 3167aa93-af73-4eb7-a462-3cbf97c66977
+if compare_stan
+	res6_4 = compare_with_stan("m6.4", stan6_4, (N = nrow(heights), m = heights.mother_height, d = heights.daughter_height), post6_4)
+	res6_4.comparison
+end
+
+# ╔═╡ 54d7ce8b-938d-4a2b-83d7-cd2553fcdb3a
+if compare_stan
+	res6_5 = compare_with_stan("m6.5", stan6_5, (N = nrow(exams), midterm = exams.midterm, final = exams.final), post6_5)
+	res6_5.comparison
+end
+
+# ╔═╡ fd406236-f974-4594-9740-23e6b56b4bc7
+if compare_stan
+	stan_comparison = vcat([r.comparison for r in (res6_1, res6_2, res6_3, res6_4, res6_5,)]...)
+end
+
+# ╔═╡ 566079f2-b48b-4394-8d3c-872a211a07ad
+if compare_stan
+	stan_timing = DataFrame([r.timing for r in (res6_1, res6_2, res6_3, res6_4, res6_5,)])
+end
+
+# ╔═╡ Cell order:
+# ╟─a0fa3631-557c-4bb4-8862-cd21e24655e1
+# ╟─5a68738d-8f8f-44b1-af3c-f3ceed14d82b
+# ╠═f96ef9cd-c3e2-4796-af8c-e5d94198fd6b
+# ╠═1271ba57-93ff-4ef7-bfff-15c39a034b2c
+# ╠═53728a51-46ed-4449-8392-366f7a96569f
+# ╟─5356fcee-dada-48dd-b422-bed4b5595470
+# ╠═71cd8293-8c62-42b3-a33e-def5f7192160
+# ╟─8dba464a-3eb7-43e5-8324-85b938be6d51
+# ╟─326e0fc7-978b-42ae-b532-bdafb0a4948a
+# ╠═30832e8b-0642-447b-b281-207d7c4d73f4
+# ╠═4c132847-fac0-4547-812a-58b4022d380d
+# ╟─5b9f0704-97ad-46df-a77d-6e76545cc5f9
+# ╠═1656a64f-324d-48c4-b8b2-d6e6a81de9c5
+# ╠═935a98a4-c777-4349-97ea-1c961becb4c4
+# ╠═1cd81462-2ed3-4b23-90c6-fdb4e3a6f143
+# ╠═08be202b-f618-4a7f-a48a-5618b19495f5
+# ╠═9a2ec98b-6f45-4bc2-8ac0-5d6337cfb644
+# ╟─bc877661-9aa0-425d-88e0-b82239c2552c
+# ╠═6e6c65b3-f7ad-4a7f-91fd-f065e7bd7ffe
+# ╠═197b0a6a-7c1c-4aad-b9ba-5743c02169fc
+# ╠═21eb651a-8914-4217-bdef-f60badd30d9c
+# ╠═eec9a07a-09e0-400b-a0b1-df32d77e54fc
+# ╠═7380d502-c123-4167-a1fa-4d27c27ff140
+# ╠═f43ce0c2-a77f-4230-af27-85f46d3f10b7
+# ╠═9727012b-1b76-4cde-84ef-bdd7bfa4b025
+# ╠═ec3f566f-278c-4342-a365-db379b7d54aa
+# ╟─c752672e-56de-4498-a85d-e3dffdc254d6
+# ╠═f5563ff5-1468-4719-aca6-d84c75b9a596
+# ╠═db99f612-77b4-4639-892b-389a20c0ae83
+# ╠═3288eba1-8ffa-45c2-951b-b4c9cf6fdf02
+# ╠═ed64e45a-7153-45c9-a932-2108b3e51757
+# ╠═f549f068-87e5-485d-bb9f-58d1cc2e15f4
+# ╠═1e38322c-821f-45a5-aad9-d4c114ae37b7
+# ╠═444766e8-86b9-496b-8b11-979b08fa842e
+# ╠═ae86b798-1d42-4bf0-8bde-7d4c922a48fd
+# ╠═3ffe7a75-ebd5-4194-ab15-e7827ced581d
+# ╠═d3da4b65-dbd7-4bd9-9ab9-70b1a33b9728
+# ╠═10304dad-12f5-48b1-9c94-cecc50099a0f
+# ╠═4beb91af-f91a-490b-b701-2637c90d1d57
+# ╠═1a132ed9-3ff5-42d2-bb63-642958abc5ce
+# ╠═aa015e5a-88ca-4699-8f39-d0c54d8679e5
+# ╟─2bd08619-ccd4-4ade-8d40-955c5fcd3fc2
+# ╟─4c04253e-cb54-4f46-817e-af76053eef16
+# ╠═aee6f37f-2a8a-451b-96e4-ec4eeb852b20
+# ╠═f8c21752-1dc5-4a41-90d6-796b83d80848
+# ╠═6fd56eba-a6a6-4696-90d8-030502ab0f4a
+# ╠═d1f7acb2-9d88-42e9-8026-270b98aacb5d
+# ╠═381d3341-e789-4ca4-98ab-7f980cbd6745
+# ╠═e00c70df-2bd9-4b24-812e-5a76cde260cd
+# ╟─88d94dea-e294-48d6-a3dc-d16a02f6c58f
+# ╠═24d87e79-aa7f-4832-8de1-c338c8864c61
+# ╠═bbd0b8cd-bab4-4840-ae53-e2d825eba197
+# ╠═77187188-1d7d-4d61-8b4a-9ea7c5537cc0
+# ╠═145c501c-ba8b-4592-a5cc-d731170cf430
+# ╠═9c34a48a-d747-4f03-81e1-b3bc25a3524e
+# ╠═3167aa93-af73-4eb7-a462-3cbf97c66977
+# ╠═54d7ce8b-938d-4a2b-83d7-cd2553fcdb3a
+# ╠═fd406236-f974-4594-9740-23e6b56b4bc7
+# ╠═566079f2-b48b-4394-8d3c-872a211a07ad

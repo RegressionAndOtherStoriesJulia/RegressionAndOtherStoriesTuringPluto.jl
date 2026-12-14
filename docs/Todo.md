@@ -13,7 +13,7 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 03-Probability | [x] m3.1, compared with Stan (largest \|z\| 0.02); a and b about 1.2 and 0.74, the line of figure 3.5 |
 | 04-Statistical inference | [x] m4.1, compared with Stan (largest \|z\| 0.04); recovers the simulated a = 1, b = 2, sigma = 0.2 |
 | 05-Simulation | [x] no Stan models; ported unchanged |
-| 06-Background on regression | [ ] not yet translated |
+| 06-Background on regression | [x] m6.1 - m6.5, compared with Stan (largest \|z\| 0.068); earnings and heights fits as in the book |
 | 07-Linear regression with single predictor | [ ] not yet translated |
 | 08-Fitting regression models | [ ] not yet translated |
 | 09-Predictions and Bayesian inference | [ ] not yet translated |

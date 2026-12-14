@@ -56,6 +56,7 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 * `notebooks/ROS/03-Probability.jl`: chapter 3: the metabolic rate regression (m3.1, figure 3.5), translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/04-Statistical inference.jl`: chapter 4: the simulated regression (m4.1), translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/05-Simulation.jl`: chapter 5: simulation (no Stan models).
+* `notebooks/ROS/06-Background on regression.jl`: chapter 6: fake-data, earnings, Pearson-Lee heights and exam regressions (m6.1 - m6.5), translated to Turing.jl and compared with Stan.
 
 The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
 
