@@ -2,12 +2,12 @@
 
 The models of the RegressionAndOtherStoriesCmdStanPluto notebooks (`notebooks/ROS`) will be translated to Turing.jl one notebook at a time. Every translated notebook will end with the Stan version of its models and a `compare_with_stan` table; a translation counts as done when the posterior means agree with Stan's within about 0.1 posterior sd (|z| < 0.1).
 
-So far only `notebooks/ROS/00-Getting started.jl` exists: the election model of chapter 7 (m7.1), largest |z| 0.01.
+The table lists each CmdStan notebook; ticked notebooks are translated, with the largest \|z\| against Stan.
 
 | CmdStan notebook | Status |
 |:--|:--|
-| 00-Getting started | [x] m7.1 (ROS chapter 7), compared with Stan |
-| 01-Introduction | [ ] not yet translated |
+| 00-Getting started | [x] m7.1 (ROS chapter 7), compared with Stan (largest \|z\| 0.01) |
+| 01-Introduction | [x] m1.4.1, m1.4.2, m1.5, compared with Stan (largest \|z\| 0.05). As in the CmdStan notebook, the data of figure 1.5 are simulated with another seed, so the slopes are 7.0 and 3.3 instead of the book's 5.8 and 2.7 |
 | 02.01-Data and Measurement | [ ] not yet translated |
 | 02.02-Health expenditure | [ ] not yet translated |
 | 03-Probability | [ ] not yet translated |
