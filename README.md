@@ -54,6 +54,7 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 * `notebooks/ROS/02.01-Data and Measurement.jl`: chapter 2: the HDI and income ranks regression (m2.1), translated to Turing.jl and compared with Stan, and the Pew survey plots.
 * `notebooks/ROS/02.02-Health expenditure.jl`: chapter 2: the health expenditure example (no Stan models).
 * `notebooks/ROS/03-Probability.jl`: chapter 3: the metabolic rate regression (m3.1, figure 3.5), translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/04-Statistical inference.jl`: chapter 4: the simulated regression (m4.1), translated to Turing.jl and compared with Stan.
 
 The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
 
