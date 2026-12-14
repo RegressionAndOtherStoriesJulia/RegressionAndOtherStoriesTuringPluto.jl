@@ -1,0 +1,47 @@
+# Todo: translation status
+
+The models of the RegressionAndOtherStoriesCmdStanPluto notebooks (`notebooks/ROS`) will be translated to Turing.jl one notebook at a time. Every translated notebook will end with the Stan version of its models and a `compare_with_stan` table; a translation counts as done when the posterior means agree with Stan's within about 0.1 posterior sd (|z| < 0.1).
+
+So far only `notebooks/ROS/00-Getting started.jl` exists: the election model of chapter 7 (m7.1), largest |z| 0.01.
+
+| CmdStan notebook | Status |
+|:--|:--|
+| 00-Getting started | [x] m7.1 (ROS chapter 7), compared with Stan |
+| 01-Introduction | [ ] not yet translated |
+| 02.01-Data and Measurement | [ ] not yet translated |
+| 02.02-Health expenditure | [ ] not yet translated |
+| 03-Probability | [ ] not yet translated |
+| 04-Statistical inference | [ ] not yet translated |
+| 05-Simulation | [ ] not yet translated |
+| 06-Background on regression | [ ] not yet translated |
+| 07-Linear regression with single predictor | [ ] not yet translated |
+| 08-Fitting regression models | [ ] not yet translated |
+| 09-Predictions and Bayesian inference | [ ] not yet translated |
+| 10.01-Linear regression with multiple predictors | [ ] not yet translated |
+| 10.02-Congressional elections and party identification | [ ] not yet translated |
+| 11.01-Assumptions, diagnostics and model evaluation | [ ] not yet translated |
+| 11.02-Cross validation | [ ] not yet translated |
+| 12.01-Transformations and regression | [ ] not yet translated |
+| 12.02-Building models and priors for coefficients | [ ] not yet translated |
+| 13.01-Logistic regression | [ ] not yet translated |
+| 13.02-Logistic regression, arsenic wells | [ ] not yet translated |
+| 14.01-Working with logistic regression | [ ] not yet translated |
+| 14.02-Average predictive comparisons, residuals and separation | [ ] not yet translated |
+| 15.01-Poisson, negative binomial and binomial regression | [ ] not yet translated |
+| 15.02-Probit, ordered logit and robit regression | [ ] not yet translated |
+| 15.03-Choice models and beyond generalized linear models | [ ] not yet translated |
+| 16.01-Statistical power and sample size | [ ] not yet translated |
+| 16.02-Interactions and fake-data simulation | [ ] not yet translated |
+| 17.01-Poststratification | [ ] not yet translated |
+| 17.02-Missing-data imputation | [ ] not yet translated |
+| 18-Causal inference and randomized experiments | [ ] not yet translated |
+| 19.01-Causal inference using regression, Electric Company | [ ] not yet translated |
+| 19.02-Interpreting regression coefficients and post-treatment variables | [ ] not yet translated |
+| 20.01-Observational studies, imbalance and overlap | [ ] not yet translated |
+| 20.02-Child care, subclassification, matching and weighting | [ ] not yet translated |
+| 21.01-Instrumental variables | [ ] not yet translated |
+| 21.02-Regression discontinuity and within-group comparisons | [ ] not yet translated |
+| 22-Advanced regression and multilevel models | [ ] not yet translated |
+| Appendix A | [ ] not yet translated |
+
+Notebooks without Stan models (for example appendix A and parts of chapters 1 to 6) will be ported with their code unchanged.

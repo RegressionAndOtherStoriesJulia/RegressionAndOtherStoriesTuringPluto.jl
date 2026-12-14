@@ -1,0 +1,74 @@
+# RegressionAndOtherStoriesTuringPluto.jl
+
+> **Status:** new. The chapter notebooks are not there yet: so far the project has one getting-started notebook. [docs/Todo.md](docs/Todo.md) lists the translation status of each notebook.
+
+## Purpose
+
+This project will work through the examples of [Regression and Other Stories](https://avehtari.github.io/ROS-Examples/) (ROS) by Andrew Gelman, Jennifer Hill and Aki Vehtari in Pluto notebooks, with the models written as [Turing.jl](https://github.com/TuringLang/Turing.jl) `@model` functions.
+
+The models are translations of the Stan models in [RegressionAndOtherStoriesCmdStanPluto](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl), the reference project, whose notebooks were checked against the book. Each translated notebook shows the Stan model, its Turing version and, at the end, both posteriors side by side, with the Stan model run through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7. How Stan constructs map to Turing is described in [docs/Translation.md](docs/Translation.md).
+
+Support functions, the Turing helpers (`turing_sample`, `posterior_df`, `turing_quap`, `pointwise_loglik`, …) and the ROS datasets come from RegressionAndOtherStoriesTuringPlutoSupport.jl (not yet registered). Plots use (Cairo)Makie.jl.
+
+The project follows [StatisticalRethinkingTuringPluto](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl), which does the same for *Statistical Rethinking*. The overview of all ROS projects is in [RegressionAndOtherStories.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl).
+
+## Usage
+
+The notebooks need:
+
+* Julia 1.11 or later.
+* For the Stan comparison cells, a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README. The comparison runs only when the environment variable `ROS_STAN` is `true`; without it the notebooks need neither CmdStan.jl nor CmdStan.
+
+1. Clone this project and its support package into `~/.julia/dev`, next to each other (`Project.toml` finds the support package through `[sources]`), and install the dependencies:
+
+```
+$ cd ~/.julia/dev
+$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPlutoSupport.jl.git RegressionAndOtherStoriesTuringPlutoSupport
+$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl.git RegressionAndOtherStoriesTuringPluto
+$ cd RegressionAndOtherStoriesTuringPluto
+$ julia --project=. -e 'using Pkg; Pkg.instantiate()'
+```
+
+2. Start a Pluto notebook server from an environment that includes `Pluto`:
+
+```
+$ cd notebooks
+$ julia
+
+julia> using Pluto
+julia> Pluto.run()
+```
+
+3. A Pluto page opens in your browser. Select a notebook in the `open a file` entry box, e.g. type `./ROS/`.
+
+## Using Pluto's package management (or not!)
+
+The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOtherStoriesTuringPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
+
+## Notebooks
+
+* `notebooks/ROS/00-Getting started.jl`: the election model of ROS chapter 7 (m7.1), translated to Turing.jl and compared with Stan. It shows the pattern the chapter notebooks will follow.
+
+The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
+
+## Testing
+
+`test/runtests.jl` runs every notebook, each in its own Julia process, and records one test per notebook:
+
+```
+$ julia --project=. test/runtests.jl
+```
+
+`ROS_NOTEBOOKS` (run only notebooks whose path contains this text), `ROS_NTASKS` (notebooks run at once, default 4), `ROS_TIMEOUT` (seconds per notebook, default 2400) and `ROS_STAN` (`true`: also run the Stan comparisons) control the run. The test runs the cells in the order they are saved in the file, so a cell must come after the cells it uses.
+
+`test/check_notebook.jl` runs one notebook and prints its comparison with Stan:
+
+```
+$ ROS_STAN=true julia --project=. test/check_notebook.jl "notebooks/ROS/00-Getting started.jl"
+```
+
+The tests of the Turing helpers are in RegressionAndOtherStoriesTuringPlutoSupport.jl.
+
+## Acknowledgements
+
+Of course, without the excellent textbook by Andrew Gelman, Jennifer Hill and Aki Vehtari, and their examples and data in [ROS-Examples](https://github.com/avehtari/ROS-Examples), this project would not have been possible.
