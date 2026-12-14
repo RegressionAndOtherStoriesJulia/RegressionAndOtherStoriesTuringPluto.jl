@@ -1,0 +1,514 @@
+### A Pluto.jl notebook ###
+# v0.19.36
+
+using Markdown
+using InteractiveUtils
+
+# ╔═╡ 3ec83660-c767-49a4-ab27-923ea3443c98
+using Pkg
+
+# ╔═╡ 2eccffe9-7993-473a-b421-94d0860c9925
+Pkg.activate(expanduser("~/.julia/dev/RegressionAndOtherStoriesTuringPluto"))
+
+# ╔═╡ 44233635-6129-4ccd-8bad-bbafa5287112
+# ╠═╡ show_logs = false
+begin
+	# Specific to this notebook
+    using GLM
+	using Statistics
+	
+	# Graphics related
+    using CairoMakie
+
+	# Common data files and functions
+	using RegressionAndOtherStoriesTuringPlutoSupport
+end
+
+# ╔═╡ c87e36ac-2f7b-474c-9ad6-72c65f4d8e21
+md"## See chapter 3 in Regression and Other Stories.\n\n###### The Stan models of the RegressionAndOtherStoriesCmdStanPluto notebook, translated to Turing.jl. The Stan versions are compared with the translations at the end of the notebook."
+
+# ╔═╡ 1b86b8b4-6892-4f41-ab89-fa3d1b3b7c0a
+md" #### Widen the notebook"
+
+# ╔═╡ e6974166-80e9-4903-b4bd-3f4cc3651823
+html"""
+<style>
+	main {
+		margin: 0 auto;
+		max-width: 2000px;
+    	padding-left: max(160px, 10%);
+    	padding-right: max(160px, 10%);
+	}
+</style>
+"""
+
+# ╔═╡ d09f8d14-7c72-11ec-1481-976ff33e65af
+md" ### 3.1 - Weighted averages"
+
+# ╔═╡ af4f1bd4-ad6c-4f9f-a719-29ab5579b001
+pop = DataFrame(stratum=1:3, country=["United States", "Mexico", "Canada"],
+	population=Int[310e6, 112e6, 34e6], average_age=[36.8, 26.7, 40.7])
+
+# ╔═╡ 900d5990-a4a6-4213-8965-86bf723050b6
+mean(pop.average_age, Weights(pop.population))
+
+# ╔═╡ bed5f962-d1c0-4ce0-a158-665227846c0b
+Weights(pop.population)/sum(pop.population)
+
+# ╔═╡ 2696411e-44fe-4fd9-8235-60c90ff61abf
+describe(pop)
+
+# ╔═╡ e4257130-e617-4c66-81a9-55f7c2d7e721
+md" ### 3.3 - Graphing a line"
+
+# ╔═╡ a2533602-96ea-4e2a-824b-9ae6443cf718
+let
+	data = LinRange(0.01, 0.99, 200)
+	f = Figure(; size=default_figure_resolution)
+	
+	for (i, scale) in enumerate([identity, log10, log2, log, sqrt, Makie.logit])
+	
+	    row, col = fldmod1(i, 2)
+	    Axis(f[row, col], yscale = scale, title = string(scale),
+	        yminorticksvisible = true, yminorgridvisible = true,
+	        yminorticks = IntervalsBetween(8))
+	
+	    lines!(data, color = :blue)
+	end
+	
+	f
+end
+
+# ╔═╡ 3de3d4b5-a946-415b-9a0d-ef6d115d695f
+let
+	data = 10 .^ LinRange(0.01, 5.0, 200)
+	f = Figure(; size=default_figure_resolution)
+	
+	for (i, scale) in enumerate([log10, log2, log])
+	    row, col = fldmod1(i, 2)
+	    Axis(f[1, i], yscale = scale, xscale = scale, title = string(scale),
+	        yminorticksvisible = true, yminorgridvisible = true,
+	        yminorticks = IntervalsBetween(8))
+	
+	    lines!(data, color = :blue)
+	end
+	f
+end
+
+# ╔═╡ acde5683-93e7-43b5-b5bc-1d5c8b10f3b7
+let
+	f = Figure(; size=(1000, 400))
+	ax = Axis(f[1, 1]; title="y = 1007 - 0.393x", xlabel="x", ylabel="y")
+	lines!(ax, [0, 2], 1007 .- 0.393 .* [0, 2]; color=:black)
+	ax = Axis(f[1, 2]; title="Approx. trend of record times in the mile run",
+		xlabel="Year", ylabel="Time (seconds)", xticks=1900:20:2000)
+	lines!(ax, [1900, 2000], 1007 .- 0.393 .* [1900, 2000]; color=:black)
+	text!(ax, 1950, 250; text="y = 1007 - 0.393x")
+	f
+end
+
+# ╔═╡ f4b754ab-a772-47ac-bc28-aa0772037657
+md" ### 3.4 - Log and exponential scales"
+
+# ╔═╡ a25ab279-3358-4030-95e9-6e4a40a9ccd6
+md" #### Metabolic rates of animals (figure 3.5), with simulated data around the line log y = 1.2 + 0.74 log x."
+
+# ╔═╡ 4fffa589-79ee-48e5-9a2a-eba3bd361082
+metabolic = let
+	# Animals from a mouse (0.02 kg) to an elephant (3700 kg)
+	rng = Xoshiro(1)
+	log_mass = sort(rand(rng, Uniform(log(0.02), log(3700)), 100))
+	log_rate = 1.2 .+ 0.74 .* log_mass .+ rand(rng, Normal(0, 0.3), 100)
+	DataFrame(; log_mass, log_rate)
+end
+
+# ╔═╡ 99eeda55-dcd3-46cf-bad1-4b7b65621139
+stan3_1 = "
+data {
+	int N;
+	vector[N] m;
+	vector[N] r;
+}
+parameters {
+	real a;
+	real b;
+	real sigma;
+}
+model {
+	vector[N] mu;
+	a ~ normal(0, 5);
+	b ~ normal(0, 5);
+	sigma ~ exponential(1);
+	mu = a + b * m;
+	r ~ normal(mu, sigma);
+}";
+
+# ╔═╡ 77053435-dbb4-428a-9212-49a4b46f6e2a
+md"
+!!! note
+
+`sigma` has no lower bound in this Stan program, but its exponential prior is zero for negative values, so Stan rejects them. The translation declares `sigma` positive, which gives the same posterior."
+
+# ╔═╡ 595ce51e-a3ae-4ea2-8dbe-9fd14bc7e153
+@model function m3_1(log_mass, log_rate)
+	a ~ Normal(0, 5)
+	b ~ Normal(0, 5)
+	sigma ~ Exponential(1)
+	for i in eachindex(log_rate)
+		log_rate[i] ~ Normal(a + b * log_mass[i], sigma)
+	end
+end;
+
+# ╔═╡ e5f30814-e300-42e5-9d0c-7aad07c0c04c
+begin
+	chn3_1 = turing_sample(m3_1(metabolic.log_mass, metabolic.log_rate); rng = Xoshiro(1))
+	turing_summary(chn3_1)
+end
+
+# ╔═╡ f160e9a6-08e6-4163-960b-0380a598d9dc
+begin
+	post3_1 = posterior_df(chn3_1)
+	ms3_1 = model_summary(post3_1, [:a, :b, :sigma])
+end
+
+# ╔═╡ 5a34151a-9bdd-4401-9dba-71be5bda01ba
+let
+	a = summary_value(ms3_1, :a, :mean)
+	b = summary_value(ms3_1, :b, :mean)
+	mass, rate = [0.02, 70, 3700], [0.17, 80, 2100]  # mouse, man, elephant
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; xlabel="log (body mass in kilograms)", ylabel="log (metabolic rate in watts)")
+	scatter!(ax, metabolic.log_mass, metabolic.log_rate; color=(:grey, 0.5))
+	lines!(ax, [-4.5, 8.5], a .+ b .* [-4.5, 8.5]; color=:darkred)
+	scatter!(ax, log.(mass), log.(rate); color=:black)
+	text!(ax, log(mass[1]) + 0.3, log(rate[1]); text="Mouse", align=(:left, :center))
+	text!(ax, log(mass[2]) - 0.3, log(rate[2]); text="Man", align=(:right, :center))
+	text!(ax, log(mass[3]) - 0.3, log(rate[3]); text="Elephant", align=(:right, :center))
+	text!(ax, 1.5, 0; text="log y = $(round(a, digits=2)) + $(round(b, digits=2)) log x")
+	ax = Axis(f[1, 2]; xlabel="body mass in kilograms", ylabel="metabolic rate in watts")
+	x = range(0, 3700; length=500)
+	scatter!(ax, exp.(metabolic.log_mass), exp.(metabolic.log_rate); color=(:grey, 0.5))
+	lines!(ax, x, exp(a) .* x .^ b; color=:darkred)
+	scatter!(ax, mass, rate; color=:black)
+	text!(ax, mass[1] + 50, rate[1]; text="Mouse", align=(:left, :center))
+	text!(ax, mass[2] + 70, rate[2] + 100; text="Man", align=(:right, :center))
+	text!(ax, mass[3] - 50, rate[3]; text="Elephant", align=(:right, :center))
+	text!(ax, 1450, 700; text="y = $(round(exp(a), digits=1)) x^$(round(b, digits=2))")
+	f
+end
+
+# ╔═╡ fdf62f24-f0f4-46e1-b11a-cceb959bc4e8
+md" ### 3.5 - Probability distributions"
+
+# ╔═╡ 01d8d8b0-82cc-4067-af1e-ca72062e72a2
+begin
+	N = 100000
+	heights = DataFrame()
+	height = vcat(rand(Normal(63.7, 2.7), N), 
+		rand(Normal(69.1, 2.9), N))
+	sex = repeat(["female", "male"], inner=N)
+	heights.height = height
+	heights.sex = sex
+	heights
+end
+
+# ╔═╡ 382060b9-7a6f-48df-871a-75fe5f163556
+begin
+	menHeights = heights[heights.sex .== "male", :height]
+	womenHeights = heights[heights.sex .== "female", :height]
+	(mean=mean(womenHeights), var=var(womenHeights), 
+		std=std(womenHeights), median=median(womenHeights), 
+		mad_sd=mad(womenHeights))
+end
+
+# ╔═╡ 65d3b481-8c53-4bb2-a9b8-12d9afdfe6c4
+let
+	x = range(52, 81; length=300)
+	women, men = Normal(63.7, 2.7), Normal(69.1, 2.9)
+	panels = (("heights of women\n(normal distribution)", pdf.(women, x)),
+		("heights of men\n(normal distribution)", pdf.(men, x)),
+		("heights of all adults\n(not a normal distribution)",
+			0.52 .* pdf.(women, x) .+ 0.48 .* pdf.(men, x)))
+	f = Figure(; size=(1200, 350))
+	for (j, (title, d)) in enumerate(panels)
+		ax = Axis(f[1, j]; title, xlabel="height (inches)", xticks=55:5:80,
+			yticksvisible=false, yticklabelsvisible=false)
+		lines!(ax, x, d; color=:black)
+	end
+	f
+end
+
+# ╔═╡ 4066ca52-f609-4d7b-aa08-42210ff7ec7e
+begin
+	wdf = Normal(63.65, 2.68)
+	cdf(wdf, 63.65 + 0.67 * 2.68) - cdf(wdf, 63.65 - 0.67 * 2.68)
+end
+
+# ╔═╡ cd48724d-5a75-4eb1-a5b3-860aee4f16a9
+cdf(wdf, 63.65 + 2.68) - cdf(wdf, 63.65 - 2.68)
+
+# ╔═╡ 72b07373-b294-486d-83a7-9c34b56c85c2
+cdf(wdf, 63.65+2*2.68) - cdf(wdf, 63.65-2*2.68)
+
+# ╔═╡ 2271ca22-6d77-4d5c-b501-d8aa21abc66d
+let
+	d = Normal(0, 1)
+	f = Figure(; size=(700, 450))
+	ax = Axis(f[1, 1]; title="normal distribution", xticks=-3:3,
+		yticksvisible=false, yticklabelsvisible=false, xgridvisible=false, ygridvisible=false)
+	for (lo, hi, alpha) in ((-2, -1, 0.3), (1, 2, 0.3), (-1, 1, 0.6))
+		x = range(lo, hi; length=50)
+		band!(ax, x, zeros(50), pdf.(d, x); color=(:blue, alpha))
+	end
+	x = range(-4, 4; length=200)
+	lines!(ax, x, pdf.(d, x); color=:darkblue)
+	text!(ax, 0, 0.35 * pdf(d, 0); text="68%", align=(:center, :center), fontsize=25)
+	text!(ax, -1.5, 0.3 * pdf(d, 1.5); text="13.5%", align=(:center, :center), fontsize=18)
+	text!(ax, 1.5, 0.3 * pdf(d, 1.5); text="13.5%", align=(:center, :center), fontsize=18)
+	f
+end
+
+# ╔═╡ 52e90f79-ae39-4446-a972-db84a7a1c351
+let
+	n = 20; p = 0.3
+	y = rand(Binomial(n, p), 10000)
+	(m̂ = mean(y), m = 20 * 0.3, σ̂ = std(y), σ = sqrt(n * p * (1 - p)))
+end
+
+# ╔═╡ 356b24fb-d060-4914-8b2b-5bf3572d3f2b
+let
+	n = 20; p = 0.3
+	y = rand(Bernoulli(p), 10000)
+	(m̂ = mean(y), m = 0.3)
+end
+
+# ╔═╡ 381b7b38-4f06-4758-832f-83f561da1287
+md" #### LogNormal"
+
+# ╔═╡ 5d77b830-5aec-40ab-8c7d-6800c6c635cd
+let
+	menw = rand(LogNormal(5.13, 0.17), 10000)
+	menwl = log.(menw)
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="Log weights of men\n(Normal distribution)", xlabel="Logarithm of weight [lb]", ylabel="Density")
+	density!(menwl)
+	ax = Axis(f[1, 2]; title="Weights of men\n(LogNormal distribution)", xlabel="Weight of men [lb]", ylabel="Density")
+	density!(menw)
+	current_figure()
+end
+
+# ╔═╡ 34b8a308-1968-4742-8c3a-2d1296c8a12e
+md" #### Binomial"
+
+# ╔═╡ 954d0dc5-e673-4cc1-8b8d-4ac3d21ce70d
+let
+	df = DataFrame(bv = rand(Binomial(20, 0.3), 1000))
+	model_summary(df, [:bv])
+end
+
+# ╔═╡ 45e693b1-06f1-4f2d-a835-8d0cedb8d998
+begin
+	n = 20
+	p = 0.3 
+	(mean = n * p, std = √(n * p * (1 - p)))
+end
+
+# ╔═╡ cb80aa2f-dbc3-4986-b48d-1cab66b1c97d
+md" #### Poisson"
+
+# ╔═╡ 40fde7c9-19b8-4185-b9c7-fd827b46ce3b
+rand(Poisson(4.52), 10)
+
+# ╔═╡ c4007f18-9428-4209-a0f0-2123f2c14217
+md" ### 3.6 - Probability modeling"
+
+# ╔═╡ 8b27d512-46e2-42a9-84aa-9a8fe37a2d7f
+1 / (pdf(Normal(0.49, 0.04), 0.5) / 200000)
+
+# ╔═╡ cd32ebf0-2568-4960-93f2-aacaaf47cee0
+1 / (1000pdf(Normal(0.49, 0.04), 0.5) / 200000)
+
+# ╔═╡ 8bcb20ff-c03f-40ba-ad74-c60245aedb9d
+md" #### Average income of teachers: weights from the teachers, not from the whole population."
+
+# ╔═╡ c1a728b2-e7c9-4dda-8b07-34cef7d024be
+(all_teachers = 0.79 * 45865 + 0.21 * 49207,
+	population_weights = 0.51 * 45865 + 0.49 * 49207)
+
+# ╔═╡ 2538e403-8da5-4fe9-93fa-27352248171e
+md" ### 3.2 - Vectors and matrices"
+
+# ╔═╡ edcce7cf-b791-44cb-b7b3-faa1ff303897
+let
+	x = [-1, 0, 3]
+	X = [ones(3) x]
+	β̂ = [46.3, 3.0]
+	(X = X, ŷ = X * β̂)
+end
+
+# ╔═╡ ddb7cba4-3f09-40eb-89df-e902dc1b8245
+md" #### Figure 3.2: lines with positive and negative slopes."
+
+# ╔═╡ 3635d121-e24e-4152-976f-97afab90345a
+let
+	a, b = 1, 0.5
+	f = Figure(; size=(1000, 400))
+	for (j, s) in enumerate((b, -b))
+		ax = Axis(f[1, j]; title = s > 0 ? "y = a + bx (with b > 0)" : "y = a + bx (with b < 0)",
+			xlabel="x", ylabel="y", xticks=0:2,
+			yticks=(a .+ s .* (0:2), ["a", "a+b", "a+2b"]),
+			xgridvisible=false, ygridvisible=false)
+		lines!(ax, [0, 2.2], a .+ s .* [0, 2.2]; color=:black)
+	end
+	f
+end
+
+# ╔═╡ 70f80ece-d4d4-4799-9147-2c0dc62132f0
+md" #### Figure 3.3: the mile run."
+
+# ╔═╡ 1e5badc4-4a82-4f5f-9625-4dd9dbd94593
+(y1900 = 1007 - 0.393 * 1900, y2000 = 1007 - 0.393 * 2000)
+
+# ╔═╡ 5b82e4a5-ec1a-4a6d-ad00-264a11259ec2
+md" #### Linear transformations: men's heights in centimeters, and the difference between the average heights of 100 men and 100 women."
+
+# ╔═╡ 0de43021-548a-4245-83e2-e87e90896572
+(mean_cm = 2.54 * 69.1, sd_cm = 2.54 * 2.9,
+	diff_mean = 69.1 - 63.7, diff_sd = sqrt(2.9^2 / 100 + 2.7^2 / 100))
+
+# ╔═╡ d96a27b7-7a29-43a9-bbfb-a3be1e68010b
+(geometric_mean = exp(5.13), geometric_sd = exp(0.17))
+
+# ╔═╡ f1de2fbe-b454-4714-a7aa-a9ac1b3dac20
+md" #### Comparing distributions: stents (figure 3.9)."
+
+# ╔═╡ 773b4033-017a-4e91-8f96-0c56cbe34b55
+cdf.(Normal(510, 190), [510, 530])
+
+# ╔═╡ cfcefb37-f750-4513-a6e0-3859160ec800
+let
+	x = range(0, 1000; length=300)
+	top = pdf(Normal(0, 190), 0)
+	f = Figure(; size=(700, 400))
+	ax = Axis(f[1, 1]; xlabel="Exercise time (seconds)",
+		yticksvisible=false, yticklabelsvisible=false, xgridvisible=false, ygridvisible=false)
+	lines!(ax, x, pdf.(Normal(510, 190), x) ./ top; color=:black)
+	lines!(ax, x, pdf.(Normal(530, 190), x) ./ top; color=:black)
+	text!(ax, 270, 0.7; text="Controls", align=(:center, :center))
+	text!(ax, 755, 0.7; text="Treated", align=(:center, :center))
+	f
+end
+
+# ╔═╡ 371ad753-0b8b-49dc-b103-c8eab0acc548
+md" #### Generic forecast, normal(0.5, 0.2)."
+
+# ╔═╡ 3aba81d5-02d1-477d-af54-4a6254c5b5c0
+1 / (pdf(Normal(0.5, 0.2), 0.5) / 2e5)
+
+# ╔═╡ f75c70e3-3b5f-4c33-83c4-01a4d0e2c0fa
+md" #### Binomial model (not appropriate here)."
+
+# ╔═╡ 7f25d741-a84f-425c-9d6d-fc0c7560d91c
+(p_tie = pdf(Binomial(200_000, 0.5), 100_000),
+	one_in = 1 / pdf(Binomial(200_000, 0.5), 100_000),
+	p_tie_049 = pdf(Binomial(200_000, 0.49), 100_000))
+
+# ╔═╡ b19c2268-a46a-4cdb-99af-1dfc5188b928
+md" ## Comparison with Stan.\n\n###### The Stan programs of the CmdStan notebook, run with CmdStan.jl, next to the Turing results: `z` is the difference of the posterior means in units of Stan's posterior sd. Set `ROS_STAN=true` (and have a CmdStan installation) to run it."
+
+# ╔═╡ e7fe1d8d-2708-468c-902c-aac014a2d79e
+# Set to true to fit the Stan models and compare them with the translations
+# (needs CmdStan.jl and a CmdStan installation). The notebook tests set it with
+# the environment variable ROS_STAN=true.
+compare_stan = get(ENV, "ROS_STAN", "false") == "true"
+
+# ╔═╡ 0dfc2a06-52c1-454d-8dc2-64249fc9775c
+if compare_stan
+	using CmdStan
+end
+
+# ╔═╡ cf90d86b-6546-4780-9fa2-247b666fc7b3
+if compare_stan
+	res3_1 = compare_with_stan("m3.1", stan3_1, (N = nrow(metabolic), m = metabolic.log_mass, r = metabolic.log_rate), post3_1)
+	res3_1.comparison
+end
+
+# ╔═╡ 3018cfbf-5cb1-49fc-aced-cd37e3bdb830
+if compare_stan
+	stan_comparison = vcat([r.comparison for r in (res3_1,)]...)
+end
+
+# ╔═╡ 64b02756-51c2-4576-99d2-0097785fc6d4
+if compare_stan
+	stan_timing = DataFrame([r.timing for r in (res3_1,)])
+end
+
+# ╔═╡ Cell order:
+# ╟─c87e36ac-2f7b-474c-9ad6-72c65f4d8e21
+# ╟─1b86b8b4-6892-4f41-ab89-fa3d1b3b7c0a
+# ╠═e6974166-80e9-4903-b4bd-3f4cc3651823
+# ╠═3ec83660-c767-49a4-ab27-923ea3443c98
+# ╠═2eccffe9-7993-473a-b421-94d0860c9925
+# ╠═44233635-6129-4ccd-8bad-bbafa5287112
+# ╟─d09f8d14-7c72-11ec-1481-976ff33e65af
+# ╠═af4f1bd4-ad6c-4f9f-a719-29ab5579b001
+# ╠═900d5990-a4a6-4213-8965-86bf723050b6
+# ╠═bed5f962-d1c0-4ce0-a158-665227846c0b
+# ╠═2696411e-44fe-4fd9-8235-60c90ff61abf
+# ╟─8bcb20ff-c03f-40ba-ad74-c60245aedb9d
+# ╠═c1a728b2-e7c9-4dda-8b07-34cef7d024be
+# ╟─2538e403-8da5-4fe9-93fa-27352248171e
+# ╠═edcce7cf-b791-44cb-b7b3-faa1ff303897
+# ╟─e4257130-e617-4c66-81a9-55f7c2d7e721
+# ╠═a2533602-96ea-4e2a-824b-9ae6443cf718
+# ╠═3de3d4b5-a946-415b-9a0d-ef6d115d695f
+# ╟─ddb7cba4-3f09-40eb-89df-e902dc1b8245
+# ╠═3635d121-e24e-4152-976f-97afab90345a
+# ╟─70f80ece-d4d4-4799-9147-2c0dc62132f0
+# ╠═acde5683-93e7-43b5-b5bc-1d5c8b10f3b7
+# ╠═1e5badc4-4a82-4f5f-9625-4dd9dbd94593
+# ╟─f4b754ab-a772-47ac-bc28-aa0772037657
+# ╟─a25ab279-3358-4030-95e9-6e4a40a9ccd6
+# ╠═4fffa589-79ee-48e5-9a2a-eba3bd361082
+# ╠═99eeda55-dcd3-46cf-bad1-4b7b65621139
+# ╟─77053435-dbb4-428a-9212-49a4b46f6e2a
+# ╠═595ce51e-a3ae-4ea2-8dbe-9fd14bc7e153
+# ╠═e5f30814-e300-42e5-9d0c-7aad07c0c04c
+# ╠═f160e9a6-08e6-4163-960b-0380a598d9dc
+# ╠═5a34151a-9bdd-4401-9dba-71be5bda01ba
+# ╟─fdf62f24-f0f4-46e1-b11a-cceb959bc4e8
+# ╠═01d8d8b0-82cc-4067-af1e-ca72062e72a2
+# ╠═382060b9-7a6f-48df-871a-75fe5f163556
+# ╠═65d3b481-8c53-4bb2-a9b8-12d9afdfe6c4
+# ╟─5b82e4a5-ec1a-4a6d-ad00-264a11259ec2
+# ╠═0de43021-548a-4245-83e2-e87e90896572
+# ╠═4066ca52-f609-4d7b-aa08-42210ff7ec7e
+# ╠═cd48724d-5a75-4eb1-a5b3-860aee4f16a9
+# ╠═72b07373-b294-486d-83a7-9c34b56c85c2
+# ╠═2271ca22-6d77-4d5c-b501-d8aa21abc66d
+# ╠═52e90f79-ae39-4446-a972-db84a7a1c351
+# ╠═356b24fb-d060-4914-8b2b-5bf3572d3f2b
+# ╟─381b7b38-4f06-4758-832f-83f561da1287
+# ╠═5d77b830-5aec-40ab-8c7d-6800c6c635cd
+# ╠═d96a27b7-7a29-43a9-bbfb-a3be1e68010b
+# ╟─34b8a308-1968-4742-8c3a-2d1296c8a12e
+# ╠═954d0dc5-e673-4cc1-8b8d-4ac3d21ce70d
+# ╠═45e693b1-06f1-4f2d-a835-8d0cedb8d998
+# ╟─cb80aa2f-dbc3-4986-b48d-1cab66b1c97d
+# ╠═40fde7c9-19b8-4185-b9c7-fd827b46ce3b
+# ╟─f1de2fbe-b454-4714-a7aa-a9ac1b3dac20
+# ╠═773b4033-017a-4e91-8f96-0c56cbe34b55
+# ╠═cfcefb37-f750-4513-a6e0-3859160ec800
+# ╟─c4007f18-9428-4209-a0f0-2123f2c14217
+# ╠═8b27d512-46e2-42a9-84aa-9a8fe37a2d7f
+# ╠═cd32ebf0-2568-4960-93f2-aacaaf47cee0
+# ╟─371ad753-0b8b-49dc-b103-c8eab0acc548
+# ╠═3aba81d5-02d1-477d-af54-4a6254c5b5c0
+# ╟─f75c70e3-3b5f-4c33-83c4-01a4d0e2c0fa
+# ╠═7f25d741-a84f-425c-9d6d-fc0c7560d91c
+# ╟─b19c2268-a46a-4cdb-99af-1dfc5188b928
+# ╠═e7fe1d8d-2708-468c-902c-aac014a2d79e
+# ╠═0dfc2a06-52c1-454d-8dc2-64249fc9775c
+# ╠═cf90d86b-6546-4780-9fa2-247b666fc7b3
+# ╠═3018cfbf-5cb1-49fc-aced-cd37e3bdb830
+# ╠═64b02756-51c2-4576-99d2-0097785fc6d4

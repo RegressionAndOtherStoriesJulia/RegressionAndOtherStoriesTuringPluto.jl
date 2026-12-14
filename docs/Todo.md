@@ -10,7 +10,7 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 01-Introduction | [x] m1.4.1, m1.4.2, m1.5, compared with Stan (largest \|z\| 0.05). As in the CmdStan notebook, the data of figure 1.5 are simulated with another seed, so the slopes are 7.0 and 3.3 instead of the book's 5.8 and 2.7 |
 | 02.01-Data and Measurement | [x] m2.1, compared with Stan (largest \|z\| 0.04) |
 | 02.02-Health expenditure | [x] no Stan models; ported unchanged |
-| 03-Probability | [ ] not yet translated |
+| 03-Probability | [x] m3.1, compared with Stan (largest \|z\| 0.02); a and b about 1.2 and 0.74, the line of figure 3.5 |
 | 04-Statistical inference | [ ] not yet translated |
 | 05-Simulation | [ ] not yet translated |
 | 06-Background on regression | [ ] not yet translated |
