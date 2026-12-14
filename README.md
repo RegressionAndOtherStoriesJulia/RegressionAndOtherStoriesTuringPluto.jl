@@ -1,5 +1,7 @@
 # RegressionAndOtherStoriesTuringPluto.jl
 
+[![CI](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl/actions/workflows/CI.yml)
+
 > **Status:** new. The chapter notebooks are not there yet: so far the project has one getting-started notebook. [docs/Todo.md](docs/Todo.md) lists the translation status of each notebook.
 
 ## Purpose
@@ -60,6 +62,8 @@ $ julia --project=. test/runtests.jl
 ```
 
 `ROS_NOTEBOOKS` (run only notebooks whose path contains this text), `ROS_NTASKS` (notebooks run at once, default 4), `ROS_TIMEOUT` (seconds per notebook, default 2400) and `ROS_STAN` (`true`: also run the Stan comparisons) control the run. The test runs the cells in the order they are saved in the file, so a cell must come after the cells it uses.
+
+On GitHub, CI (`.github/workflows/CI.yml`) runs all notebooks, with the Stan comparisons, on every push to `main` and on every pull request. It checks out the support package's `main` branch next to this project and installs CmdStan.
 
 `test/check_notebook.jl` runs one notebook and prints its comparison with Stan:
 
