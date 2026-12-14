@@ -50,6 +50,9 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 ## Notebooks
 
 * `notebooks/ROS/00-Getting started.jl`: the election model of ROS chapter 7 (m7.1), translated to Turing.jl and compared with Stan. It shows the pattern the chapter notebooks will follow.
+* `notebooks/ROS/01-Introduction.jl`: chapter 1: the simple causal regressions (m1.4.1, m1.4.2) and the helicopter regression (m1.5), translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/02.01-Data and Measurement.jl`: chapter 2: the HDI and income ranks regression (m2.1), translated to Turing.jl and compared with Stan, and the Pew survey plots.
+* `notebooks/ROS/02.02-Health expenditure.jl`: chapter 2: the health expenditure example (no Stan models).
 
 The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
 
