@@ -15,7 +15,7 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 05-Simulation | [x] no Stan models; ported unchanged |
 | 06-Background on regression | [x] m6.1 - m6.5, compared with Stan (largest \|z\| 0.068); earnings and heights fits as in the book |
 | 07-Linear regression with single predictor | [x] m7.1 - m7.3.2, compared with Stan (largest \|z\| 0.10, b of m7.2: the same model as m7.1 on fake data, so Monte Carlo noise); m7.1 = 46.3 + 3.05 x as in the book |
-| 08-Fitting regression models | [ ] not yet translated |
+| 08-Fitting regression models | [x] m8.1, m8.2, compared with Stan (largest \|z\| 0.09); the flat-prior mode (turing_quap, as Stan optimize) equals least squares, sigma the ML estimate |
 | 09-Predictions and Bayesian inference | [ ] not yet translated |
 | 10.01-Linear regression with multiple predictors | [ ] not yet translated |
 | 10.02-Congressional elections and party identification | [ ] not yet translated |
