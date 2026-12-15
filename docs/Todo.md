@@ -17,8 +17,8 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 07-Linear regression with single predictor | [x] m7.1 - m7.3.2, compared with Stan (largest \|z\| 0.10, b of m7.2: the same model as m7.1 on fake data, so Monte Carlo noise); m7.1 = 46.3 + 3.05 x as in the book |
 | 08-Fitting regression models | [x] m8.1, m8.2, compared with Stan (largest \|z\| 0.09); the flat-prior mode (turing_quap, as Stan optimize) equals least squares, sigma the ML estimate |
 | 09-Predictions and Bayesian inference | [x] m9.prior (election, weight, sex ratio) and m9.flat, compared with Stan (largest \|z\| 0.047); the weight regression 153.4 + 4.95 (height - 66), sigma 29.0, as the book |
-| 10.01-Linear regression with multiple predictors | [ ] not yet translated |
-| 10.02-Congressional elections and party identification | [ ] not yet translated |
+| 10.01-Linear regression with multiple predictors | [x] the rstanarm-like regression (lm_draws), compared with Stan for kid_fit_3, kid_fit_4 and e_fit_4 (largest \|z\| 0.078); kid_fit_3 = 25.5 + 6.0 mom_hs + 0.57 mom_iq, as the book |
+| 10.02-Congressional elections and party identification | [x] fit88 compared with Stan (largest \|z\| 0.055); the party identification fits per year use the same model |
 | 11.01-Assumptions, diagnostics and model evaluation | [ ] not yet translated |
 | 11.02-Cross validation | [ ] not yet translated |
 | 12.01-Transformations and regression | [ ] not yet translated |

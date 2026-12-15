@@ -60,6 +60,8 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 * `notebooks/ROS/07-Linear regression with single predictor.jl`: chapter 7: the election model (m7.1), its fake-data check and coverage simulation (m7.2), and comparisons as regressions (m7.3), translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/08-Fitting regression models.jl`: chapter 8: least squares, maximum likelihood and the flat-prior mode (as Stan's optimize), the election model with rstanarm-like priors (m8.1) and the Fibonacci example (m8.2), translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/09-Predictions and Bayesian inference.jl`: chapter 9: predictions, priors on the line at the mean of x (fit_ab, rstanarm's default and informative priors) and a flat-prior fit, translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/10.01-Linear regression with multiple predictors.jl`: chapter 10: regressions with several predictors and interactions (kid scores, earnings), with rstanarm's default priors, translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/10.02-Congressional elections and party identification.jl`: chapter 10: congressional elections and party identification, the same regression model, translated to Turing.jl and compared with Stan.
 
 The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
 
