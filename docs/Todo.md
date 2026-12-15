@@ -21,8 +21,8 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 10.02-Congressional elections and party identification | [x] fit88 compared with Stan (largest \|z\| 0.055); the party identification fits per year use the same model |
 | 11.01-Assumptions, diagnostics and model evaluation | [x] the regression with log_lik (lm_draws), compared with Stan for kid_fit_3, newcomb_fit (no predictors) and unemp_fit (largest \|z\| 0.034) |
 | 11.02-Cross validation | [x] kid_fit_3n, m11.r2, the weak and horseshoe k-fold models (ReverseDiff), compared with Stan (largest \|z\| 0.062); LOO and k-fold results as the DynamicHMC and CmdStan notebooks |
-| 12.01-Transformations and regression | [ ] not yet translated |
-| 12.02-Building models and priors for coefficients | [ ] not yet translated |
+| 12.01-Transformations and regression | [x] lm_draws, compared with Stan for earn_fit, logmodel_2 and gay_binned (largest \|z\| 0.049); logmodel_2 = 7.98 + 0.024 height + 0.37 male, sigma 0.87, as the book |
+| 12.02-Building models and priors for coefficients | [x] the two branches of stan12_reg (normal priors, regularized horseshoe; ReverseDiff), compared with Stan for mesq_fit_2 and st_fit1 to st_fit3 (largest \|z\| 0.032) |
 | 13.01-Logistic regression | [ ] not yet translated |
 | 13.02-Logistic regression, arsenic wells | [ ] not yet translated |
 | 14.01-Working with logistic regression | [ ] not yet translated |
