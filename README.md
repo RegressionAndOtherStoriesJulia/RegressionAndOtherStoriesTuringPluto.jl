@@ -75,6 +75,8 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 * `notebooks/ROS/15.03-Choice models and beyond generalized linear models.jl`: chapter 15: choice models, the two-part earnings model and a zero-inflated negative binomial for the roaches, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/16.01-Statistical power and sample size.jl`: chapter 16: statistical power and sample size (no Stan models).
 * `notebooks/ROS/16.02-Interactions and fake-data simulation.jl`: chapter 16: interactions and fake-data simulation of an experiment, translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/17.01-Poststratification.jl`: chapter 17: poststratification of a poll and of a fake-data logistic regression, translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/17.02-Missing-data imputation.jl`: chapter 17: missing-data imputation for the Social Indicators Survey, translated to Turing.jl and compared with Stan.
 
 The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
 
