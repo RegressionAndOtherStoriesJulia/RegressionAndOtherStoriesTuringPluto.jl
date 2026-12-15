@@ -19,8 +19,8 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 09-Predictions and Bayesian inference | [x] m9.prior (election, weight, sex ratio) and m9.flat, compared with Stan (largest \|z\| 0.047); the weight regression 153.4 + 4.95 (height - 66), sigma 29.0, as the book |
 | 10.01-Linear regression with multiple predictors | [x] the rstanarm-like regression (lm_draws), compared with Stan for kid_fit_3, kid_fit_4 and e_fit_4 (largest \|z\| 0.078); kid_fit_3 = 25.5 + 6.0 mom_hs + 0.57 mom_iq, as the book |
 | 10.02-Congressional elections and party identification | [x] fit88 compared with Stan (largest \|z\| 0.055); the party identification fits per year use the same model |
-| 11.01-Assumptions, diagnostics and model evaluation | [ ] not yet translated |
-| 11.02-Cross validation | [ ] not yet translated |
+| 11.01-Assumptions, diagnostics and model evaluation | [x] the regression with log_lik (lm_draws), compared with Stan for kid_fit_3, newcomb_fit (no predictors) and unemp_fit (largest \|z\| 0.034) |
+| 11.02-Cross validation | [x] kid_fit_3n, m11.r2, the weak and horseshoe k-fold models (ReverseDiff), compared with Stan (largest \|z\| 0.062); LOO and k-fold results as the DynamicHMC and CmdStan notebooks |
 | 12.01-Transformations and regression | [ ] not yet translated |
 | 12.02-Building models and priors for coefficients | [ ] not yet translated |
 | 13.01-Logistic regression | [ ] not yet translated |
