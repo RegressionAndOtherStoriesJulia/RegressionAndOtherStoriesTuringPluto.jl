@@ -27,9 +27,9 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 13.02-Logistic regression, arsenic wells | [x] compared with Stan for well_fit_1 and well_fit_3 (largest \|z\| 0.008); well_fit_3 = 0.00 − 0.90 dist100 + 0.46 arsenic, as the book |
 | 14.01-Working with logistic regression | [x] logit_draws, compared with Stan for sim_fit_2, fit_4 and fit_8a (largest \|z\| 0.060); fit_4 = −0.15 − 0.58 dist100 + 0.56 arsenic − 0.18 dist100:arsenic, as the book |
 | 14.02-Average predictive comparisons, residuals and separation | [x] compared with Stan for fit_7 and fit_9 (largest \|z\| 0.053) |
-| 15.01-Poisson, negative binomial and binomial regression | [ ] not yet translated |
-| 15.02-Probit, ordered logit and robit regression | [ ] not yet translated |
-| 15.03-Choice models and beyond generalized linear models | [ ] not yet translated |
+| 15.01-Poisson, negative binomial and binomial regression | [x] the count model (Poisson / negative binomial with offset, count_draws, the support's Stan-named lpmfs) and the binomial model, compared with Stan for fit_fake, roach_nb, roach_pois and fit_basketball (largest \|z\| 0.050) |
+| 15.02-Probit, ordered logit and robit regression | [x] probit, ordered logit (induced Dirichlet prior on the cutpoints, log det J computed on the log scale) and logit / robit (closed-form t(4) log cdf), compared with Stan (largest \|z\| 0.091); probit 0.38 − 0.39 dist100 and player 401 value 0.09, as the book |
+| 15.03-Choice models and beyond generalized linear models | [x] logit, probit, lm, negative binomial and the zero-inflated negative binomial (with its log_lik and yrep), compared with Stan (largest \|z\| 0.054) |
 | 16.01-Statistical power and sample size | [ ] not yet translated |
 | 16.02-Interactions and fake-data simulation | [ ] not yet translated |
 | 17.01-Poststratification | [ ] not yet translated |
