@@ -34,7 +34,7 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 16.02-Interactions and fake-data simulation | [x] lm_draws, compared with Stan for fit_1b and fit_2b (largest \|z\| 0.018) |
 | 17.01-Poststratification | [x] lm_draws and logit_draws, compared with Stan for fit_1 and fit_fake (largest \|z\| 0.035) |
 | 17.02-Missing-data imputation | [x] lm_draws and logit_draws, compared with Stan for fit_imp_1 and fit_imp_2 (largest \|z\| 0.048); on Julia 1.13.4 / macOS with 8 parallel GC threads the iterative imputation (20 fits in one process) crashed in the allocator (4 of 4 runs); with JULIA_NUM_GC_THREADS=1 (or --gcthreads=1) it runs |
-| 18-Causal inference and randomized experiments | [ ] not yet translated |
+| 18-Causal inference and randomized experiments | [x] no Stan models; ported unchanged |
 | 19.01-Causal inference using regression, Electric Company | [ ] not yet translated |
 | 19.02-Interpreting regression coefficients and post-treatment variables | [ ] not yet translated |
 | 20.01-Observational studies, imbalance and overlap | [ ] not yet translated |

@@ -77,6 +77,7 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 * `notebooks/ROS/16.02-Interactions and fake-data simulation.jl`: chapter 16: interactions and fake-data simulation of an experiment, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/17.01-Poststratification.jl`: chapter 17: poststratification of a poll and of a fake-data logistic regression, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/17.02-Missing-data imputation.jl`: chapter 17: missing-data imputation for the Social Indicators Survey, translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/18-Causal inference and randomized experiments.jl`: chapter 18: causal inference and randomized experiments (no Stan models).
 
 The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
 
