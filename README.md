@@ -78,6 +78,8 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 * `notebooks/ROS/17.01-Poststratification.jl`: chapter 17: poststratification of a poll and of a fake-data logistic regression, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/17.02-Missing-data imputation.jl`: chapter 17: missing-data imputation for the Social Indicators Survey, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/18-Causal inference and randomized experiments.jl`: chapter 18: causal inference and randomized experiments (no Stan models).
+* `notebooks/ROS/19.01-Causal inference using regression, Electric Company.jl`: chapter 19: the Electric Company experiment, effects by grade with and without the pre-test, translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/19.02-Interpreting regression coefficients and post-treatment variables.jl`: chapter 19: survey incentives and post-treatment variables, translated to Turing.jl and compared with Stan.
 
 The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
 
