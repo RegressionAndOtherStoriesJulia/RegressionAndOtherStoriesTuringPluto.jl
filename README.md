@@ -82,6 +82,8 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 * `notebooks/ROS/19.02-Interpreting regression coefficients and post-treatment variables.jl`: chapter 19: survey incentives and post-treatment variables, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/20.01-Observational studies, imbalance and overlap.jl`: chapter 20: observational studies of the Electric Company supplement, imbalance and overlap, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/20.02-Child care, subclassification, matching and weighting.jl`: chapter 20: child care, subclassification, matching and weighting (no Stan models).
+* `notebooks/ROS/21.01-Instrumental variables.jl`: chapter 21: instrumental variables, translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/21.02-Regression discontinuity and within-group comparisons.jl`: chapter 21: regression discontinuity and within-group comparisons, translated to Turing.jl and compared with Stan.
 
 The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
 

@@ -39,8 +39,8 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 19.02-Interpreting regression coefficients and post-treatment variables | [x] lm_draws, compared with Stan for fit_incentives and fit_post_2 (largest \|z\| 0.070) |
 | 20.01-Observational studies, imbalance and overlap | [x] lm_draws, compared with Stan for fit_supp (grade 4) (largest \|z\| 0.054) |
 | 20.02-Child care, subclassification, matching and weighting | [x] no Stan models; ported unchanged |
-| 21.01-Instrumental variables | [ ] not yet translated |
-| 21.02-Regression discontinuity and within-group comparisons | [ ] not yet translated |
+| 21.01-Instrumental variables | [x] lm_draws and iv_draws (bivariate normal IV), compared with Stan for fit_3a, iv_a, iv_b (largest \|z\| 0.054; the weakly identified iv_b varies from run to run) |
+| 21.02-Regression discontinuity and within-group comparisons | [x] lm_draws and iv_draws, compared with Stan for fit_1b, fit_3b, iv_rd (largest \|z\| 0.057) |
 | 22-Advanced regression and multilevel models | [ ] not yet translated |
 | Appendix A | [ ] not yet translated |
 
