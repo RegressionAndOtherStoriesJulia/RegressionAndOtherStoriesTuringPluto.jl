@@ -48,12 +48,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: RegressionAndOtherStoriesJulia/${{ env.SUPPORT }}.jl
+          ref: v0.2
           path: ${{ env.SUPPORT }}
-      - name: Link the project and the support package into ~/.julia/dev
+      # Until they are registered, the support package finds RegressionAndOtherStories.jl
+      # v2 and StatisticalRethinking.jl v6 next to it through [sources]
+      - uses: actions/checkout@v4
+        with:
+          repository: RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl
+          ref: v2
+          path: RegressionAndOtherStories
+      - uses: actions/checkout@v4
+        with:
+          repository: StatisticalRethinkingJulia/StatisticalRethinking.jl
+          ref: v6
+          path: StatisticalRethinking
+      - name: Link the project and the packages into ~/.julia/dev
         run: |
           mkdir -p ~/.julia/dev
-          ln -s "$GITHUB_WORKSPACE/$PROJECT" ~/.julia/dev/$PROJECT
-          ln -s "$GITHUB_WORKSPACE/$SUPPORT" ~/.julia/dev/$SUPPORT
+          for d in $PROJECT $SUPPORT RegressionAndOtherStories StatisticalRethinking; do
+            ln -s "$GITHUB_WORKSPACE/$d" ~/.julia/dev/$d
+          done
       - uses: julia-actions/setup-julia@v2
         with:
           version: ${{ matrix.version }}
