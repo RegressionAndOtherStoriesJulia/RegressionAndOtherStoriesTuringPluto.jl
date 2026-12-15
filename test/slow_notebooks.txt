@@ -1,0 +1,4 @@
+# Notebooks that take longer than about 12 minutes in CI, one path (relative to
+# notebooks/) per line. test/runtests.jl skips them unless ROS_SLOW=true; the CI
+# workflow runs them weekly and when it is started by hand.
+ROS/17.02-Missing-data imputation.jl

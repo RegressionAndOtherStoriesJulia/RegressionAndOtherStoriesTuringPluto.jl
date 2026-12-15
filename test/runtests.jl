@@ -10,8 +10,13 @@ using Test
 #
 # Environment variables:
 #   ROS_NOTEBOOKS  only run notebooks whose path contains this text
+#                  (the slow notebooks are then included when they match)
+#   ROS_SLOW       true: also run the slow notebooks listed in test/slow_notebooks.txt
+#                  (skipped by default; CI runs them weekly and when started by hand)
 #   ROS_NTASKS     number of notebooks run at once (default 4)
 #   ROS_TIMEOUT    seconds allowed per notebook (default 2400)
+#   ROS_STAN       true: also run the Stan comparisons (needs a CmdStan installation);
+#                  passed on to the notebooks, whose `compare_stan` cell reads it
 
 const PROJECT_DIR = dirname(@__DIR__)
 const NOTEBOOK_DIR = joinpath(PROJECT_DIR, "notebooks")
@@ -20,6 +25,13 @@ const LOG_DIR = mktempdir()
 const FILTER = get(ENV, "ROS_NOTEBOOKS", "")
 const NTASKS = parse(Int, get(ENV, "ROS_NTASKS", "4"))
 const TIMEOUT = parse(Int, get(ENV, "ROS_TIMEOUT", "2400"))
+const RUN_SLOW = get(ENV, "ROS_SLOW", "false") == "true" || !isempty(FILTER)
+
+# One notebook path (relative to notebooks/) per line; `#` starts a comment.
+const SLOW = let file = joinpath(@__DIR__, "slow_notebooks.txt")
+    isfile(file) ? filter(!isempty, [strip(replace(l, r"#.*" => "")) for l in readlines(file)]) : String[]
+end
+is_slow(path) = relpath(path, NOTEBOOK_DIR) in SLOW
 
 function find_notebooks(dir)
     files = String[]
@@ -53,7 +65,12 @@ function run_notebook(path)
 end
 
 notebooks = find_notebooks(NOTEBOOK_DIR)
+skipped = RUN_SLOW ? String[] : filter(is_slow, notebooks)
+filter!(p -> !(p in skipped), notebooks)
 println("Running $(length(notebooks)) notebooks, $NTASKS at a time (logs in $LOG_DIR).")
+for p in skipped
+    println("Skipping slow notebook $(relpath(p, NOTEBOOK_DIR)) (set ROS_SLOW=true to run it).")
+end
 
 results = asyncmap(run_notebook, notebooks; ntasks = NTASKS)
 
@@ -70,6 +87,11 @@ results = asyncmap(run_notebook, notebooks; ntasks = NTASKS)
         end
         @testset "$name" begin
             @test r.ok
+        end
+    end
+    for p in skipped
+        @testset "$(relpath(p, NOTEBOOK_DIR)) (slow, skipped)" begin
+            @test_skip false
         end
     end
 end
