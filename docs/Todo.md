@@ -41,7 +41,7 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 20.02-Child care, subclassification, matching and weighting | [x] no Stan models; ported unchanged |
 | 21.01-Instrumental variables | [x] lm_draws and iv_draws (bivariate normal IV), compared with Stan for fit_3a, iv_a, iv_b (largest \|z\| 0.054; the weakly identified iv_b varies from run to run) |
 | 21.02-Regression discontinuity and within-group comparisons | [x] lm_draws and iv_draws, compared with Stan for fit_1b, fit_3b, iv_rd (largest \|z\| 0.057) |
-| 22-Advanced regression and multilevel models | [ ] not yet translated |
+| 22-Advanced regression and multilevel models | [x] golf logistic and trigonometric models, P-spline, hibbs and the 100-predictor logit, compared with Stan (largest \|z\| 0.056) |
 | Appendix A | [ ] not yet translated |
 
 Notebooks without Stan models (for example appendix A and parts of chapters 1 to 6) will be ported with their code unchanged.
