@@ -66,6 +66,8 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 * `notebooks/ROS/11.02-Cross validation.jl`: chapter 11: Bayesian R², leave-one-out and 10-fold cross validation, with weakly informative and regularized horseshoe priors, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/12.01-Transformations and regression.jl`: chapter 12: linear and log transformations, centring and standardizing, with the regression of chapter 10, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/12.02-Building models and priors for coefficients.jl`: chapter 12: the mesquite and student-grades models, with default, scaled normal and regularized horseshoe priors and cross validation, translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/13.01-Logistic regression.jl`: chapter 13: logistic regression of the 1992 vote on income, with default and informative priors, translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/13.02-Logistic regression, arsenic wells.jl`: chapter 13: the arsenic wells logistic regressions, translated to Turing.jl and compared with Stan.
 
 The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
 
