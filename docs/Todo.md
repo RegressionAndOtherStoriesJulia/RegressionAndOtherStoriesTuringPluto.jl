@@ -37,8 +37,8 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 18-Causal inference and randomized experiments | [x] no Stan models; ported unchanged |
 | 19.01-Causal inference using regression, Electric Company | [x] lm_draws, compared with Stan for fit_0, fit_2 (grade 4) and fit_3 (grade 1) (largest \|z\| 0.066); fit_0 effect 5.6 (2.5) [book 5.7 (2.5)] |
 | 19.02-Interpreting regression coefficients and post-treatment variables | [x] lm_draws, compared with Stan for fit_incentives and fit_post_2 (largest \|z\| 0.070) |
-| 20.01-Observational studies, imbalance and overlap | [ ] not yet translated |
-| 20.02-Child care, subclassification, matching and weighting | [ ] not yet translated |
+| 20.01-Observational studies, imbalance and overlap | [x] lm_draws, compared with Stan for fit_supp (grade 4) (largest \|z\| 0.054) |
+| 20.02-Child care, subclassification, matching and weighting | [x] no Stan models; ported unchanged |
 | 21.01-Instrumental variables | [ ] not yet translated |
 | 21.02-Regression discontinuity and within-group comparisons | [ ] not yet translated |
 | 22-Advanced regression and multilevel models | [ ] not yet translated |
