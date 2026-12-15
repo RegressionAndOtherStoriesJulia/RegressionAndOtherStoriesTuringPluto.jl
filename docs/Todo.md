@@ -30,8 +30,8 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 15.01-Poisson, negative binomial and binomial regression | [x] the count model (Poisson / negative binomial with offset, count_draws, the support's Stan-named lpmfs) and the binomial model, compared with Stan for fit_fake, roach_nb, roach_pois and fit_basketball (largest \|z\| 0.050) |
 | 15.02-Probit, ordered logit and robit regression | [x] probit, ordered logit (induced Dirichlet prior on the cutpoints, log det J computed on the log scale) and logit / robit (closed-form t(4) log cdf), compared with Stan (largest \|z\| 0.091); probit 0.38 − 0.39 dist100 and player 401 value 0.09, as the book |
 | 15.03-Choice models and beyond generalized linear models | [x] logit, probit, lm, negative binomial and the zero-inflated negative binomial (with its log_lik and yrep), compared with Stan (largest \|z\| 0.054) |
-| 16.01-Statistical power and sample size | [ ] not yet translated |
-| 16.02-Interactions and fake-data simulation | [ ] not yet translated |
+| 16.01-Statistical power and sample size | [x] no Stan models; ported unchanged |
+| 16.02-Interactions and fake-data simulation | [x] lm_draws, compared with Stan for fit_1b and fit_2b (largest \|z\| 0.018) |
 | 17.01-Poststratification | [ ] not yet translated |
 | 17.02-Missing-data imputation | [ ] not yet translated |
 | 18-Causal inference and randomized experiments | [ ] not yet translated |
