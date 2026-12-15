@@ -25,8 +25,8 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 12.02-Building models and priors for coefficients | [x] the two branches of stan12_reg (normal priors, regularized horseshoe; ReverseDiff), compared with Stan for mesq_fit_2 and st_fit1 to st_fit3 (largest \|z\| 0.032) |
 | 13.01-Logistic regression | [x] the logistic regression (logit_draws), compared with Stan for fit_1, simple_1 (intercept only) and simple_3 (largest \|z\| 0.062); fit_1 intercept −1.41 [book −1.40] |
 | 13.02-Logistic regression, arsenic wells | [x] compared with Stan for well_fit_1 and well_fit_3 (largest \|z\| 0.008); well_fit_3 = 0.00 − 0.90 dist100 + 0.46 arsenic, as the book |
-| 14.01-Working with logistic regression | [ ] not yet translated |
-| 14.02-Average predictive comparisons, residuals and separation | [ ] not yet translated |
+| 14.01-Working with logistic regression | [x] logit_draws, compared with Stan for sim_fit_2, fit_4 and fit_8a (largest \|z\| 0.060); fit_4 = −0.15 − 0.58 dist100 + 0.56 arsenic − 0.18 dist100:arsenic, as the book |
+| 14.02-Average predictive comparisons, residuals and separation | [x] compared with Stan for fit_7 and fit_9 (largest \|z\| 0.053) |
 | 15.01-Poisson, negative binomial and binomial regression | [ ] not yet translated |
 | 15.02-Probit, ordered logit and robit regression | [ ] not yet translated |
 | 15.03-Choice models and beyond generalized linear models | [ ] not yet translated |
