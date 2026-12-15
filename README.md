@@ -85,6 +85,7 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 * `notebooks/ROS/21.01-Instrumental variables.jl`: chapter 21: instrumental variables, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/21.02-Regression discontinuity and within-group comparisons.jl`: chapter 21: regression discontinuity and within-group comparisons, translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/22-Advanced regression and multilevel models.jl`: chapter 22: advanced regression and multilevel models (golf putting, P-splines, scalability), translated to Turing.jl and compared with Stan.
+* `notebooks/ROS/Appendix A.jl`: Appendix A: computing in R, the optimisation example translated to Turing.jl and compared with Stan.
 
 The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
 
