@@ -42,17 +42,17 @@ jobs:
     steps:
       # The notebooks activate ~/.julia/dev/<project>, and Project.toml finds the
       # support package next to it through [sources]: check out both and link them there.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: ${{ env.PROJECT }}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: RegressionAndOtherStoriesJulia/${{ env.SUPPORT }}.jl
           ref: v0.2
           path: ${{ env.SUPPORT }}
       # Until it is registered, the support package finds RegressionAndOtherStories.jl
       # v2 next to it through [sources]
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl
           ref: v2
@@ -63,13 +63,13 @@ jobs:
           for d in $PROJECT $SUPPORT RegressionAndOtherStories; do
             ln -s "$GITHUB_WORKSPACE/$d" ~/.julia/dev/$d
           done
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - name: Cache CmdStan
         id: cmdstan-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ env.CMDSTAN }}
           key: cmdstan-${{ env.CMDSTAN_VERSION }}-${{ runner.os }}
