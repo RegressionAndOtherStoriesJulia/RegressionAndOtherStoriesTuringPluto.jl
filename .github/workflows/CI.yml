@@ -78,6 +78,7 @@ jobs:
           path: RegressionAndOtherStories
       - name: Link the project and the packages into ~/.julia/dev
         run: |
+          mkdir -p "$TMPDIR"   # every later step that runs Julia needs TMPDIR to exist
           mkdir -p ~/.julia/dev
           for d in $PROJECT $SUPPORT RegressionAndOtherStories; do
             ln -s "$GITHUB_WORKSPACE/$d" ~/.julia/dev/$d
@@ -107,9 +108,7 @@ jobs:
       - name: Add CmdStan.jl to the default environment
         run: julia -e 'using Pkg; Pkg.add("CmdStan")'
       - name: Install the project's packages
-        run: |
-          mkdir -p "$TMPDIR"
-          julia --project=$HOME/.julia/dev/$PROJECT -e 'using Pkg; Pkg.instantiate()'
+        run: julia --project=$HOME/.julia/dev/$PROJECT -e 'using Pkg; Pkg.instantiate()'
       - name: Run the notebooks
         working-directory: ${{ env.PROJECT }}
         run: julia --project=$HOME/.julia/dev/$PROJECT test/runtests.jl
