@@ -9,23 +9,26 @@ using Test
 # interactive (`@bind`) behaviour.
 #
 # Environment variables:
-#   ROS_NOTEBOOKS  only run notebooks whose path contains this text
-#                  (the slow notebooks are then included when they match)
-#   ROS_SLOW       true: also run the slow notebooks listed in test/slow_notebooks.txt
+#   ROS_NOTEBOOKS  only run notebooks whose path contains this text; several texts can be
+#                  given, separated by commas (e.g. "ROS/11,ROS/12"). The slow notebooks
+#                  are then included when they match, unless ROS_SLOW=false
+#   ROS_SLOW       true: also run the slow notebooks listed in test/slow_notebooks.txt;
+#                  false: skip them, also when ROS_NOTEBOOKS matches them
 #                  (skipped by default; CI runs them weekly and when started by hand)
 #   ROS_NTASKS     number of notebooks run at once (default 4)
 #   ROS_TIMEOUT    seconds allowed per notebook (default 2400)
-#   ROS_STAN       true: also run the Stan comparisons (needs a CmdStan installation);
+#   ROS_STAN       true: also run the Stan comparisons (needs CmdStan.jl in the default
+#                  environment and a CmdStan installation);
 #                  passed on to the notebooks, whose `compare_stan` cell reads it
 
 const PROJECT_DIR = dirname(@__DIR__)
 const NOTEBOOK_DIR = joinpath(PROJECT_DIR, "notebooks")
 const LOG_DIR = mktempdir()
 
-const FILTER = get(ENV, "ROS_NOTEBOOKS", "")
+const FILTERS = filter(!isempty, strip.(split(get(ENV, "ROS_NOTEBOOKS", ""), ",")))
 const NTASKS = parse(Int, get(ENV, "ROS_NTASKS", "4"))
 const TIMEOUT = parse(Int, get(ENV, "ROS_TIMEOUT", "2400"))
-const RUN_SLOW = get(ENV, "ROS_SLOW", "false") == "true" || !isempty(FILTER)
+const RUN_SLOW = get(ENV, "ROS_SLOW", isempty(FILTERS) ? "false" : "true") == "true"
 
 # One notebook path (relative to notebooks/) per line; `#` starts a comment.
 const SLOW = let file = joinpath(@__DIR__, "slow_notebooks.txt")
@@ -39,7 +42,8 @@ function find_notebooks(dir)
         endswith(name, ".jl") || continue
         path = joinpath(root, name)
         occursin("### A Pluto.jl notebook ###", read(path, String)) || continue
-        occursin(FILTER, relpath(path, dir)) && push!(files, path)
+        rel = relpath(path, dir)
+        (isempty(FILTERS) || any(f -> occursin(f, rel), FILTERS)) && push!(files, path)
     end
     return sort(files)
 end
