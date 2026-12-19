@@ -335,6 +335,13 @@ model {
 	y ~ bernoulli_logit(a + b * x);
 }";
 
+# ╔═╡ 91962d5e-9da7-47d7-87e6-4b9f21c449a6
+@model function logit_model(x, y)
+	a ~ Turing.Flat()
+	b ~ Turing.Flat()
+	y ~ arraydist(BernoulliLogit.(a .+ b .* x))
+end;
+
 # ╔═╡ 54120a4e-c5a0-4d41-9e4e-9fb31aef6edc
 stan15_robit = "
 data {
@@ -363,20 +370,14 @@ begin
 		lower = 2log(4 / (w * (w + abs(t)))) + log(2 + abs(t) / w) - log(4)   # log F(-|t|)
 		t <= 0 ? lower : log1mexp(lower)
 	end
-	
-	# The log likelihood of the robit (t errors with df = 4 and sd 1) or logit model;
-	# Pr(y = 0) = F(-eta) by symmetry
-	robit_logit_loglik(y, eta, robit) = robit ?
-		sum(ifelse.(y .== 1, logtcdf4.(eta ./ sqrt(2 / 4)), logtcdf4.(-eta ./ sqrt(2 / 4)))) :
-		sum(y .* eta .- log1pexp.(eta))
 
-	# stan15_logit and stan15_robit (df = 4): flat priors on a and b
-	@model function logit_robit(x, y, robit)
+	# stan15_robit with df = 4: flat priors on a and b, and t errors scaled to sd 1. Pr(y = 0) = F(-eta) by symmetry
+	@model function robit_model(x, y)
 		a ~ Turing.Flat()
 		b ~ Turing.Flat()
-		Turing.@addlogprob! robit_logit_loglik(y, a .+ b .* x, robit)
+		eta = (a .+ b .* x) ./ sqrt(2 / 4)   # sqrt((df - 2) / df)
+		Turing.@addlogprob! sum(ifelse.(y .== 1, logtcdf4.(eta), logtcdf4.(-eta)))
 	end
-	lr_draws(x, y, robit) = posterior_df(turing_sample(logit_robit(x, y, robit); rng = Xoshiro(1)))
 end;
 
 # ╔═╡ fa60f992-fd99-400f-a9ed-ae095a757731
@@ -396,8 +397,8 @@ end;
 # ╔═╡ cec273ce-891b-458d-933e-ce58c20a0c3e
 robit_fits = map((contaminated = robit_data.y_contaminated, clean = robit_data.y)) do y
 	data = (N=length(y), x=robit_data.x, y=y, df=4)
-	l = lr_draws(data.x, data.y, false)
-	r = lr_draws(data.x, data.y, true)
+	l = posterior_df(turing_sample(logit_model(data.x, data.y); rng = Xoshiro(1)))
+	r = posterior_df(turing_sample(robit_model(data.x, data.y); rng = Xoshiro(1)))
 	(logit = (a = median(l.a), b = median(l.b)), robit = (a = median(r.a), b = median(r.b)),
 		data = data, logit_post = l, robit_post = r)
 end
@@ -507,6 +508,7 @@ end
 # ╠═9a94d75f-42e4-4d8c-a2bd-ed2062b918f2
 # ╟─7a2abf02-6e61-4c43-9fd2-8d8753937bb3
 # ╠═e54315c3-77b9-4ba1-869f-04b80baf9d3c
+# ╠═91962d5e-9da7-47d7-87e6-4b9f21c449a6
 # ╠═54120a4e-c5a0-4d41-9e4e-9fb31aef6edc
 # ╠═4ce86e26-ebb4-44a6-ba8b-e7f0a96640e0
 # ╟─fa60f992-fd99-400f-a9ed-ae095a757731

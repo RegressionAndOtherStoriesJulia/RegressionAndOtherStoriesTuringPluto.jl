@@ -504,6 +504,20 @@ generated quantities {
 		log_lik_test[n] = normal_lpdf(y_test[n] | alpha + X_test[n] * beta, sigma);
 }";
 
+# ╔═╡ 8e23cead-b655-4570-bb8f-71bd41885fc5
+begin
+	# The weak-prior model of stan11_weak: normal(0, 10) on the coefficients
+	@model function weak_model(X, y, mx, my, sy)
+		K = size(X, 2)
+		alpha ~ Turing.Flat()
+		beta ~ MvNormal(zeros(K), 100.0 * I)
+		sigma ~ Exponential(sy)
+		Turing.@addlogprob! logpdf(Normal(my, 2.5sy), alpha + mx' * beta)
+		y ~ MvNormal(alpha .+ X * beta, sigma^2 * I)
+	end
+	m11_weak = (model = weak_model,)
+end;
+
 # ╔═╡ e90e682f-43fc-46a7-a9a3-37ea6ac60dbc
 stan11_hs = "
 data {
@@ -552,20 +566,6 @@ generated quantities {
 	for (n in 1:N_test)
 		log_lik_test[n] = normal_lpdf(y_test[n] | alpha + X_test[n] * beta, sigma);
 }";
-
-# ╔═╡ 8e23cead-b655-4570-bb8f-71bd41885fc5
-begin
-	# The weak-prior model of stan11_weak: normal(0, 10) on the coefficients
-	@model function weak_model(X, y, mx, my, sy)
-		K = size(X, 2)
-		alpha ~ Turing.Flat()
-		beta ~ MvNormal(zeros(K), 100.0 * I)
-		sigma ~ Exponential(sy)
-		Turing.@addlogprob! logpdf(Normal(my, 2.5sy), alpha + mx' * beta)
-		y ~ MvNormal(alpha .+ X * beta, sigma^2 * I)
-	end
-	m11_weak = (model = weak_model,)
-end;
 
 # ╔═╡ 46bbc5d2-0f64-4ec9-a22f-363ba9b390fb
 begin
@@ -809,8 +809,8 @@ end
 # ╠═49a7af71-9e0a-4b26-9788-6c271614692d
 # ╟─2541689c-e418-476f-b247-815287a5de7c
 # ╠═b1a9d904-1d8a-4ad1-91bd-8b3ae2e19476
-# ╠═e90e682f-43fc-46a7-a9a3-37ea6ac60dbc
 # ╠═8e23cead-b655-4570-bb8f-71bd41885fc5
+# ╠═e90e682f-43fc-46a7-a9a3-37ea6ac60dbc
 # ╠═46bbc5d2-0f64-4ec9-a22f-363ba9b390fb
 # ╠═847aed98-a8d8-450d-82f2-a7046e1b790c
 # ╠═a0949c10-eb3e-474c-afc9-121055526b15

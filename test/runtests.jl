@@ -10,8 +10,9 @@ using Test
 #
 # Environment variables:
 #   ROS_NOTEBOOKS  only run notebooks whose path contains this text; several texts can be
-#                  given, separated by commas (e.g. "ROS/11,ROS/12"). The slow notebooks
-#                  are then included when they match, unless ROS_SLOW=false
+#                  given, separated by commas (e.g. "ROS/11,ROS/12"); it is an error
+#                  if no notebook matches. The slow notebooks are then included when they
+#                  match, unless ROS_SLOW=false
 #   ROS_SLOW       true: also run the slow notebooks listed in test/slow_notebooks.txt;
 #                  false: skip them, also when ROS_NOTEBOOKS matches them
 #                  (skipped by default; CI runs them weekly and when started by hand)
@@ -69,6 +70,8 @@ function run_notebook(path)
 end
 
 notebooks = find_notebooks(NOTEBOOK_DIR)
+isempty(notebooks) &&
+    error("No notebooks to run: ROS_NOTEBOOKS = \"$(get(ENV, "ROS_NOTEBOOKS", ""))\" matches nothing in $NOTEBOOK_DIR.")
 skipped = RUN_SLOW ? String[] : filter(is_slow, notebooks)
 filter!(p -> !(p in skipped), notebooks)
 println("Running $(length(notebooks)) notebooks, $NTASKS at a time (logs in $LOG_DIR).")

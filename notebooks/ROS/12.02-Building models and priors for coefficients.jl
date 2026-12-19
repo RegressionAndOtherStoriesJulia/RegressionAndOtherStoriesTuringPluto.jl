@@ -110,9 +110,9 @@ generated quantities {
 # ╔═╡ aad5b065-d0ed-4033-a243-13f6e7654e68
 begin
 	# The two branches of stan12_reg (use_hs = 0 or 1) as two models: normal priors with scales beta_scale, or the regularized horseshoe
-	@model function reg_normal(X, y, mx, my, sy, scale)
+	@model function reg_normal(X, y, mx, my, sy, beta_scale)
 		alpha ~ Turing.Flat()
-		beta ~ MvNormal(zeros(length(scale)), Diagonal(scale .^ 2))
+		beta ~ MvNormal(zeros(length(beta_scale)), Diagonal(beta_scale .^ 2))
 		sigma ~ Exponential(sy)
 		Turing.@addlogprob! logpdf(Normal(my, 2.5sy), alpha + mx' * beta)
 		y ~ MvNormal(alpha .+ X * beta, sigma^2 * I)

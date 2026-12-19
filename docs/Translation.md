@@ -32,8 +32,11 @@ post = posterior_df(chn)
 
 ## Layout of a notebook
 
-Each Stan model of the CmdStan notebook is shown as Stan code in a markdown
-cell, directly followed by the cell with its Turing model. The Stan programs
+Each Stan program of the CmdStan notebook is shown as a Stan string, directly
+followed by the cell with its Turing model, written out in full with the same
+parameter names and the priors as in Stan. Where one Stan program serves many
+fits, such as the regression with a predictor matrix `X` from chapter 10 on, one
+Turing model below it does the same. The Stan programs
 themselves are run at the end of the notebook with `compare_with_stan`, to
 compare the posteriors. These cells only run when `compare_stan` is `true` (the
 environment variable `ROS_STAN=true`, or set it in its cell); only then is
@@ -128,11 +131,14 @@ are named `a.1`, `a.2`, …, as in Stan's `posterior_df`. See the 05.3 notebook.
 
 ## Families of models
 
-When several Stan models of a notebook differ only in their predictors, one
-model can serve them all; see `Regression` in the support package, used from
-the 05.1 notebook on. Its predictors are a NamedTuple keyed by the name of
-their slope; `turing_sample(m)` and `turing_quap(m)` name the slopes after
-those keys.
+From chapter 10 on, one Stan program fits all regressions of a notebook: the
+predictors are the columns of a matrix `X`, with rstanarm's default priors. Its
+translation has the same form: `lm_model(X, y, …)` with the parameters `alpha`,
+the vector `beta` and `sigma`. Stan's prior on the intercept at the means of the
+predictors becomes `alpha ~ Turing.Flat()` with a `Turing.@addlogprob!` term.
+
+The model is defined in the notebook, below the Stan program, not in the support
+package, so that the two can be read side by side.
 
 ## Quadratic approximation
 

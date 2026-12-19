@@ -1,16 +1,13 @@
 name: Notebooks
 
 # Runs every notebook top to bottom (test/runtests.jl), including the
-# comparisons with Stan (ROS_STAN=true), split over 4 jobs that run in parallel.
-# The slow notebooks listed in test/slow_notebooks.txt only run in the weekly run
-# and in runs started by hand (Actions > Notebooks > Run workflow), which also get a
-# longer time limit.
+# comparisons with Stan (ROS_STAN=true), weekly and on demand, split over 4 jobs
+# that run in parallel. The weekly run includes the slow notebooks listed in
+# test/slow_notebooks.txt; a run started by hand (Actions > Notebooks > Run
+# workflow) does so when its `slow` box is checked. Runs with the slow notebooks
+# get a longer time limit.
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
   workflow_dispatch:
     inputs:
       slow:
@@ -22,7 +19,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+  cancel-in-progress: true
 
 env:
   PROJECT: RegressionAndOtherStoriesTuringPluto

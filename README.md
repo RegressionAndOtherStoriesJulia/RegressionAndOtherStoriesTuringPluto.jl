@@ -1,16 +1,14 @@
 # RegressionAndOtherStoriesTuringPluto.jl
 
-[![Notebooks](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl/actions/workflows/CI.yml)
-
-> **Status:** new. The chapter notebooks are not there yet: so far the project has one getting-started notebook. [docs/Todo.md](docs/Todo.md) lists the translation status of each notebook.
+[![Notebooks](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl/actions/workflows/Notebooks.yml/badge.svg)](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl/actions/workflows/Notebooks.yml)
 
 ## Purpose
 
-This project will work through the examples of [Regression and Other Stories](https://avehtari.github.io/ROS-Examples/) (ROS) by Andrew Gelman, Jennifer Hill and Aki Vehtari in Pluto notebooks, with the models written as [Turing.jl](https://github.com/TuringLang/Turing.jl) `@model` functions.
+This project works through the examples of [Regression and Other Stories](https://avehtari.github.io/ROS-Examples/) (ROS) by Andrew Gelman, Jennifer Hill and Aki Vehtari in Pluto notebooks, with the models written as [Turing.jl](https://github.com/TuringLang/Turing.jl) `@model` functions.
 
-The models are translations of the Stan models in [RegressionAndOtherStoriesCmdStanPluto](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl), the reference project, whose notebooks were checked against the book. Each translated notebook shows the Stan model, its Turing version and, at the end, both posteriors side by side, with the Stan model run through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7. How Stan constructs map to Turing is described in [docs/Translation.md](docs/Translation.md).
+The models are translations of the Stan models in [RegressionAndOtherStoriesCmdStanPluto](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl), the reference project, whose notebooks were checked against the book. Each translated notebook shows every Stan model with its Turing version written out directly below it and, at the end, both posteriors side by side, with the Stan model run through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7. How Stan constructs map to Turing is described in [docs/Translation.md](docs/Translation.md).
 
-Support functions, the Turing helpers (`turing_sample`, `posterior_df`, `turing_quap`, `pointwise_loglik`, …) and the ROS datasets come from RegressionAndOtherStoriesTuringPlutoSupport.jl. Plots use (Cairo)Makie.jl.
+Support functions, the Turing helpers (`turing_sample`, `posterior_df`, `turing_quap`, `pointwise_loglik`, …) and the ROS datasets come from [RegressionAndOtherStoriesTuringPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPlutoSupport.jl). Plots use (Cairo)Makie.jl.
 
 The project follows [StatisticalRethinkingTuringPluto](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl), which does the same for *Statistical Rethinking*. The overview of all ROS projects is in [RegressionAndOtherStories.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl).
 
@@ -21,7 +19,7 @@ The notebooks need:
 * Julia 1.11 or later.
 * For the Stan comparison cells, a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README. The comparison runs only when the environment variable `ROS_STAN` is `true`; without it the notebooks need neither CmdStan.jl nor CmdStan. This project doesn't depend on CmdStan.jl: for the comparison, add it to your default environment (`julia -e 'using Pkg; Pkg.add("CmdStan")'`), which Julia stacks on the project's environment.
 
-1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, RegressionAndOtherStoriesTuringPlutoSupport.jl (version 0.1, which loads RegressionAndOtherStories.jl v2 with the datasets), is registered and is installed from the General registry:
+1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, [RegressionAndOtherStoriesTuringPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPlutoSupport.jl) (version 0.1, which loads RegressionAndOtherStories.jl v2 with the datasets), is registered and is installed from the General registry:
 
 ```
 $ cd ~/.julia/dev
@@ -29,14 +27,6 @@ $ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOther
 $ cd RegressionAndOtherStoriesTuringPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
-
-   To work on the support package itself, clone it next to this project and use that copy instead of the registered one:
-
-```
-$ julia --project=. -e 'using Pkg; Pkg.develop(path="../RegressionAndOtherStoriesTuringPlutoSupport")'
-```
-
-   `Pkg.free("RegressionAndOtherStoriesTuringPlutoSupport")` switches back to the registered version.
 
 2. Start a Pluto notebook server from an environment that includes `Pluto`:
 
@@ -54,9 +44,20 @@ julia> Pluto.run()
 
 The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOtherStoriesTuringPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
 
+To work on the support package itself, clone it next to this project and use your clone instead of the registered version:
+
+```
+$ cd ~/.julia/dev
+$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPlutoSupport.jl.git RegressionAndOtherStoriesTuringPlutoSupport
+$ cd RegressionAndOtherStoriesTuringPluto
+$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../RegressionAndOtherStoriesTuringPlutoSupport")'
+```
+
+`Pkg.free("RegressionAndOtherStoriesTuringPlutoSupport")` goes back to the registered version.
+
 ## Notebooks
 
-* `notebooks/ROS/00-Getting started.jl`: the election model of ROS chapter 7 (m7.1), translated to Turing.jl and compared with Stan. It shows the pattern the chapter notebooks will follow.
+* `notebooks/ROS/00-Getting started.jl`: the election model of ROS chapter 7 (m7.1), translated to Turing.jl and compared with Stan. It shows the pattern the chapter notebooks follow.
 * `notebooks/ROS/01-Introduction.jl`: chapter 1: the simple causal regressions (m1.4.1, m1.4.2) and the helicopter regression (m1.5), translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/02.01-Data and Measurement.jl`: chapter 2: the HDI and income ranks regression (m2.1), translated to Turing.jl and compared with Stan, and the Pew survey plots.
 * `notebooks/ROS/02.02-Health expenditure.jl`: chapter 2: the health expenditure example (no Stan models).
@@ -94,27 +95,23 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 * `notebooks/ROS/22-Advanced regression and multilevel models.jl`: chapter 22: advanced regression and multilevel models (golf putting, P-splines, scalability), translated to Turing.jl and compared with Stan.
 * `notebooks/ROS/Appendix A.jl`: Appendix A: computing in R, the optimisation example translated to Turing.jl and compared with Stan.
 
-The chapter notebooks will follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A); see [docs/Todo.md](docs/Todo.md).
+The chapter notebooks follow the RegressionAndOtherStoriesCmdStanPluto notebooks (chapters 1 to 22 and appendix A), under the same file names. [docs/Todo.md](docs/Todo.md) lists the status of each one and how close it is to Stan.
+
+Any feedback is appreciated. Please open an issue if you have questions or suggestions.
 
 ## Testing
 
-`test/runtests.jl` runs every notebook, each in its own Julia process, and records one test per notebook:
+`test/runtests.jl` runs the notebooks and checks that every cell runs. How to use it, with examples of the `ROS_...` variables that select notebooks and control the run, is described in [Testing the notebooks](https://regressionandotherstoriesjulia.github.io/RegressionAndOtherStories.jl/dev/testing/) in the RegressionAndOtherStories.jl documentation.
 
-```
-$ julia --project=. test/runtests.jl
-```
-
-`ROS_NOTEBOOKS` (run only notebooks whose path contains this text; several texts can be given, separated by commas, e.g. `ROS/11,ROS/12`), `ROS_NTASKS` (notebooks run at once, default 4), `ROS_TIMEOUT` (seconds per notebook, default 2400), `ROS_STAN` (`true`: also run the Stan comparisons) and `ROS_SLOW` (`true`: also run the slow notebooks listed in `test/slow_notebooks.txt`, which are otherwise skipped unless `ROS_NOTEBOOKS` is set; `false` skips them also then) control the run. The test runs the cells in the order they are saved in the file, so a cell must come after the cells it uses.
-
-On GitHub, the Notebooks workflow (`.github/workflows/CI.yml`) runs the notebooks, with the Stan comparisons, on every push to `main` and on every pull request, split over 4 jobs that run in parallel (chapters 0–10, 11–12, 13–15 and 16–22 with appendix A); the slow notebooks (those over about 12 minutes, listed in `test/slow_notebooks.txt`) are left out there. A weekly run (Sundays) and runs started by hand (Actions > Notebooks > Run workflow) include them and get a 180-minute limit per job instead of 90. If a job fails, its notebook logs are attached to the run. It checks out the support package and RegressionAndOtherStories.jl next to this project, installs CmdStan, and adds CmdStan.jl to the default environment.
-
-`test/check_notebook.jl` runs one notebook and prints its comparison with Stan:
+To compare one notebook with Stan and print the table:
 
 ```
 $ ROS_STAN=true julia --project=. test/check_notebook.jl "notebooks/ROS/00-Getting started.jl"
 ```
 
-The tests of the Turing helpers are in RegressionAndOtherStoriesTuringPlutoSupport.jl.
+## License
+
+The code in this project is released under the [MIT License](LICENSE.md). The datasets come with RegressionAndOtherStories.jl and remain under the terms of their original sources.
 
 ## Acknowledgements
 

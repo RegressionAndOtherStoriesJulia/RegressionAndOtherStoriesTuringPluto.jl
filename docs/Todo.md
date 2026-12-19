@@ -1,6 +1,6 @@
 # Todo: translation status
 
-The models of the RegressionAndOtherStoriesCmdStanPluto notebooks (`notebooks/ROS`) will be translated to Turing.jl one notebook at a time. Every translated notebook will end with the Stan version of its models and a `compare_with_stan` table; a translation counts as done when the posterior means agree with Stan's within about 0.1 posterior sd (|z| < 0.1).
+The models of the RegressionAndOtherStoriesCmdStanPluto notebooks (`notebooks/ROS`) are translated to Turing.jl. Every translated notebook ends with the Stan version of its models and a `compare_with_stan` table; a translation counts as done when the posterior means agree with Stan's within about 0.1 posterior sd (|z| < 0.1).
 
 The table lists each CmdStan notebook; ticked notebooks are translated, with the largest \|z\| against Stan.
 
@@ -44,4 +44,4 @@ The table lists each CmdStan notebook; ticked notebooks are translated, with the
 | 22-Advanced regression and multilevel models | [x] golf logistic and trigonometric models, P-spline, hibbs and the 100-predictor logit, compared with Stan (largest \|z\| 0.056) |
 | Appendix A | [x] a7 maximised with turing_quap, compared with Stan optimize; the plot cell is a let block to avoid a Pluto cycle |
 
-Notebooks without Stan models (for example appendix A and parts of chapters 1 to 6) will be ported with their code unchanged.
+Notebooks without Stan models (for example chapters 5, 16.01 and 18) are ported with their code unchanged.

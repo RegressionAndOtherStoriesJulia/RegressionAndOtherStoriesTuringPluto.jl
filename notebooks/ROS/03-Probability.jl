@@ -143,21 +143,21 @@ model {
 	r ~ normal(mu, sigma);
 }";
 
+# ╔═╡ 595ce51e-a3ae-4ea2-8dbe-9fd14bc7e153
+@model function m3_1(m, r)   # log mass, log metabolic rate
+	a ~ Normal(0, 5)
+	b ~ Normal(0, 5)
+	sigma ~ Exponential(1)
+	for i in eachindex(r)
+		r[i] ~ Normal(a + b * m[i], sigma)
+	end
+end;
+
 # ╔═╡ 77053435-dbb4-428a-9212-49a4b46f6e2a
 md"
 !!! note
 
 `sigma` has no lower bound in this Stan program, but its exponential prior is zero for negative values, so Stan rejects them. The translation declares `sigma` positive, which gives the same posterior."
-
-# ╔═╡ 595ce51e-a3ae-4ea2-8dbe-9fd14bc7e153
-@model function m3_1(log_mass, log_rate)
-	a ~ Normal(0, 5)
-	b ~ Normal(0, 5)
-	sigma ~ Exponential(1)
-	for i in eachindex(log_rate)
-		log_rate[i] ~ Normal(a + b * log_mass[i], sigma)
-	end
-end;
 
 # ╔═╡ e5f30814-e300-42e5-9d0c-7aad07c0c04c
 begin
@@ -471,8 +471,8 @@ end
 # ╟─a25ab279-3358-4030-95e9-6e4a40a9ccd6
 # ╠═4fffa589-79ee-48e5-9a2a-eba3bd361082
 # ╠═99eeda55-dcd3-46cf-bad1-4b7b65621139
-# ╟─77053435-dbb4-428a-9212-49a4b46f6e2a
 # ╠═595ce51e-a3ae-4ea2-8dbe-9fd14bc7e153
+# ╟─77053435-dbb4-428a-9212-49a4b46f6e2a
 # ╠═e5f30814-e300-42e5-9d0c-7aad07c0c04c
 # ╠═f160e9a6-08e6-4163-960b-0380a598d9dc
 # ╠═5a34151a-9bdd-4401-9dba-71be5bda01ba

@@ -273,6 +273,16 @@ model {
 }
 ";
 
+# ╔═╡ e96dbbf1-0775-44e2-bc7c-95d1bedf4cbb
+@model function m7_3(y)
+	# Flat priors on a and sigma, as in the Stan program
+	a ~ Flat()
+	sigma ~ FlatPos(0.0)
+	for i in eachindex(y)
+		y[i] ~ Normal(a, sigma)
+	end
+end;
+
 # ╔═╡ 21cfb523-a5be-4db9-a03b-0a5d149bff53
  begin
  	r₀ = [-0.3, 4.1, -4.9, 3.3, 6.4, 7.2, 10.7, -4.6, 4.7, 6.0, 1.1, -6.7, 10.2, 9.7, 5.6,
@@ -297,16 +307,6 @@ begin
 	
 	(diff=mean(y₁)-mean(y₀), se_0=se_0, se_1=se_1, se=sqrt(se_0^2 + se_1^2))
 end
-
-# ╔═╡ e96dbbf1-0775-44e2-bc7c-95d1bedf4cbb
-@model function m7_3(y)
-	# Flat priors on a and sigma, as in the Stan program
-	a ~ Flat()
-	sigma ~ FlatPos(0.0)
-	for i in eachindex(y)
-		y[i] ~ Normal(a, sigma)
-	end
-end;
 
 # ╔═╡ 3df82c36-cce4-4ed1-9746-c55efe5a6b75
 begin
@@ -354,13 +354,6 @@ model {
 }
 ";
 
-# ╔═╡ f364f536-3b00-4892-a0c4-3eaf07bafccd
-begin
-	x7_3_2 = vcat(zeros(Int, n₀), ones(Int, n₁))
-	y7_3_2 = vcat(y₀, y₁)
-	fake = DataFrame(x = x7_3_2, y = y7_3_2)
-end;
-
 # ╔═╡ 0f946448-0fc6-4281-adb0-70ea823cd0e1
 @model function m7_3_2(x, y)
 	a ~ Flat()
@@ -369,6 +362,13 @@ end;
 	for i in eachindex(y)
 		y[i] ~ Normal(a + b * x[i], sigma)
 	end
+end;
+
+# ╔═╡ f364f536-3b00-4892-a0c4-3eaf07bafccd
+begin
+	x7_3_2 = vcat(zeros(Int, n₀), ones(Int, n₁))
+	y7_3_2 = vcat(y₀, y₁)
+	fake = DataFrame(x = x7_3_2, y = y7_3_2)
 end;
 
 # ╔═╡ d17ece58-0c88-44c7-bc55-5d7fe96b05ee
@@ -530,17 +530,17 @@ end
 # ╟─8ff83066-3a60-46bb-8667-9cad0a7f9309
 # ╟─e2b8951a-59df-4066-b39e-aba71e3141d5
 # ╠═322e4310-102e-4d1a-8507-f30e69604d8f
+# ╠═e96dbbf1-0775-44e2-bc7c-95d1bedf4cbb
 # ╠═21cfb523-a5be-4db9-a03b-0a5d149bff53
 # ╠═8498471e-17d5-424a-aa83-822b59fd097c
-# ╠═e96dbbf1-0775-44e2-bc7c-95d1bedf4cbb
 # ╠═3df82c36-cce4-4ed1-9746-c55efe5a6b75
 # ╠═1f1d9ff2-a5ed-4872-a47e-d3d0d1302e3e
 # ╟─a1799c25-90f3-48a5-857c-3931b76c920d
 # ╠═21a222f3-9aaf-429b-8458-bf28623287bd
 # ╠═38c38e2f-0c13-4a7b-a379-ddeeffbe6f80
 # ╠═0d5ff413-44b3-420d-807b-43c532c616f7
-# ╠═f364f536-3b00-4892-a0c4-3eaf07bafccd
 # ╠═0f946448-0fc6-4281-adb0-70ea823cd0e1
+# ╠═f364f536-3b00-4892-a0c4-3eaf07bafccd
 # ╠═d17ece58-0c88-44c7-bc55-5d7fe96b05ee
 # ╠═8e4cb62d-8252-4203-a345-00fb8628d9bb
 # ╠═a4ffdd25-d2f7-43e4-83a7-176d813f9d48

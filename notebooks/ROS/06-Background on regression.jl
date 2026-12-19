@@ -82,12 +82,6 @@ model {
 	y ~ normal(mu, sigma);
 }";
 
-# ╔═╡ 5b9f0704-97ad-46df-a77d-6e76545cc5f9
-md"
-!!! note
-
-The Stan program gives `a`, `b` and `sigma` uniform priors without declaring their bounds; Stan then rejects values outside them. The translation declares the bounds, so the sampler stays inside them; the posterior is the same."
-
 # ╔═╡ 1656a64f-324d-48c4-b8b2-d6e6a81de9c5
 @model function m6_1(x, y)
 	a ~ Uniform(-2, 2)
@@ -97,6 +91,12 @@ The Stan program gives `a`, `b` and `sigma` uniform priors without declaring the
 		y[i] ~ Normal(a + b * x[i], sigma)
 	end
 end;
+
+# ╔═╡ 5b9f0704-97ad-46df-a77d-6e76545cc5f9
+md"
+!!! note
+
+The Stan program gives `a`, `b` and `sigma` uniform priors without declaring their bounds; Stan then rejects values outside them. The translation declares the bounds, so the sampler stays inside them; the posterior is the same."
 
 # ╔═╡ 935a98a4-c777-4349-97ea-1c961becb4c4
 begin
@@ -243,9 +243,6 @@ model {
 	d_height ~ normal(mu, sigma);
 }";
 
-# ╔═╡ db99f612-77b4-4639-892b-389a20c0ae83
-heights = CSV.read(ros_datadir("PearsonLee", "heights.csv"), DataFrame)
-
 # ╔═╡ 3288eba1-8ffa-45c2-951b-b4c9cf6fdf02
 @model function m6_3(m_height, d_height)
 	a ~ Flat()
@@ -255,6 +252,9 @@ heights = CSV.read(ros_datadir("PearsonLee", "heights.csv"), DataFrame)
 		d_height[i] ~ Normal(a + b * m_height[i], sigma)
 	end
 end;
+
+# ╔═╡ db99f612-77b4-4639-892b-389a20c0ae83
+heights = CSV.read(ros_datadir("PearsonLee", "heights.csv"), DataFrame)
 
 # ╔═╡ ed64e45a-7153-45c9-a932-2108b3e51757
 begin
@@ -509,8 +509,8 @@ end
 # ╟─326e0fc7-978b-42ae-b532-bdafb0a4948a
 # ╠═30832e8b-0642-447b-b281-207d7c4d73f4
 # ╠═4c132847-fac0-4547-812a-58b4022d380d
-# ╟─5b9f0704-97ad-46df-a77d-6e76545cc5f9
 # ╠═1656a64f-324d-48c4-b8b2-d6e6a81de9c5
+# ╟─5b9f0704-97ad-46df-a77d-6e76545cc5f9
 # ╠═935a98a4-c777-4349-97ea-1c961becb4c4
 # ╠═1cd81462-2ed3-4b23-90c6-fdb4e3a6f143
 # ╠═08be202b-f618-4a7f-a48a-5618b19495f5
@@ -526,8 +526,8 @@ end
 # ╠═ec3f566f-278c-4342-a365-db379b7d54aa
 # ╟─c752672e-56de-4498-a85d-e3dffdc254d6
 # ╠═f5563ff5-1468-4719-aca6-d84c75b9a596
-# ╠═db99f612-77b4-4639-892b-389a20c0ae83
 # ╠═3288eba1-8ffa-45c2-951b-b4c9cf6fdf02
+# ╠═db99f612-77b4-4639-892b-389a20c0ae83
 # ╠═ed64e45a-7153-45c9-a932-2108b3e51757
 # ╠═f549f068-87e5-485d-bb9f-58d1cc2e15f4
 # ╠═1e38322c-821f-45a5-aad9-d4c114ae37b7

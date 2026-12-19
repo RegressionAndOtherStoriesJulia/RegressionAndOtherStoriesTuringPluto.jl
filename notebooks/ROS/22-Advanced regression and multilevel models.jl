@@ -96,27 +96,16 @@ model {
 	y ~ binomial_logit(n, a + b * x);
 }";
 
+# ╔═╡ beb49f9f-2bab-4d8d-832f-7393e4f790e8
+# stan22_golf_logistic: binomial with flat priors on a and b
+@model function golf_logistic(n, x, y)
+	a ~ Turing.Flat()
+	b ~ Turing.Flat()
+	y ~ arraydist(BinomialLogit.(n, a .+ b .* x))
+end;
+
 # ╔═╡ a40e5bdf-e000-4d59-b986-382003107b42
 golf_data = (J = nrow(golf), n = golf.n, x = Float64.(golf.x), y = golf.y);
-
-# ╔═╡ beb49f9f-2bab-4d8d-832f-7393e4f790e8
-begin
-	# The golf models: binomial with flat priors, as stan22_golf_logistic and stan22_golf_trig;
-	# in the trig model p = 2 Phi(asin((R - r) / x) / sigma) - 1, the chance the angle is small enough
-	golf_trig_p(x, sigma, r, R) = 2cdf(Normal(), asin((R - r) / x) / sigma) - 1
-
-	@model function golf_logistic(n, x, y)
-		a ~ Turing.Flat()
-		b ~ Turing.Flat()
-		y ~ arraydist(BinomialLogit.(n, a .+ b .* x))
-	end
-
-	@model function golf_trig(n, x, y, r, R)
-		sigma ~ Turing.FlatPos(0.0)
-		p = golf_trig_p.(x, sigma, r, R)
-		Turing.@addlogprob! sum(y .* log.(p) .+ (n .- y) .* log1p.(-p))   # binomial, without the binomial coefficient
-	end
-end;
 
 # ╔═╡ 2e0448e5-ac9d-4dca-8e41-94ab99164759
 fit_logistic = turing_sample(golf_logistic(golf_data.n, golf_data.x, golf_data.y); rng = Xoshiro(1));
@@ -163,6 +152,18 @@ model {
 generated quantities {
 	real sigma_degrees = sigma * 180 / pi();
 }";
+
+# ╔═╡ fad448d8-3d5e-4995-995e-c96f1ff93edb
+begin
+	# stan22_golf_trig: a flat prior on sigma; p = 2 Phi(asin((R - r) / x) / sigma) - 1, the chance the angle is small enough
+	golf_trig_p(x, sigma, r, R) = 2cdf(Normal(), asin((R - r) / x) / sigma) - 1
+
+	@model function golf_trig(n, x, y, r, R)
+		sigma ~ Turing.FlatPos(0.0)
+		p = golf_trig_p.(x, sigma, r, R)
+		Turing.@addlogprob! sum(y .* log.(p) .+ (n .- y) .* log1p.(-p))   # binomial, without the binomial coefficient
+	end
+end;
 
 # ╔═╡ 11adfb99-aa61-4280-8d35-8fe1d1842e7a
 # a golf ball and hole have diameters of 1.68 and 4.25 inches; distances are in feet
@@ -569,8 +570,8 @@ end
 # ╠═992674be-a557-42a3-90c0-5421c6050d3d
 # ╟─ce2a6d01-113c-4b6b-94e8-e01fd5b65e94
 # ╠═61c325dd-8aec-4d1f-8bd6-7a45bf9703c7
-# ╠═a40e5bdf-e000-4d59-b986-382003107b42
 # ╠═beb49f9f-2bab-4d8d-832f-7393e4f790e8
+# ╠═a40e5bdf-e000-4d59-b986-382003107b42
 # ╠═2e0448e5-ac9d-4dca-8e41-94ab99164759
 # ╠═30f19d43-8fb9-4a58-82eb-c2aab80cd4f0
 # ╠═39a7c2d0-d1e6-4d3b-81a1-bf2970168395
@@ -578,6 +579,7 @@ end
 # ╠═ab1c01c4-6a1c-46c7-af95-74fbfc9ffcd8
 # ╟─4ab02880-ebce-4975-aead-b1dfe6817968
 # ╠═c1882b64-cd85-4d2a-bb17-0382f9490e85
+# ╠═fad448d8-3d5e-4995-995e-c96f1ff93edb
 # ╠═11adfb99-aa61-4280-8d35-8fe1d1842e7a
 # ╠═52758da3-c71c-4e03-a69f-981803e0c377
 # ╟─f530b29d-0924-4536-a699-b0cebd26c60c

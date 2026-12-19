@@ -20,6 +20,9 @@ begin
 	using RegressionAndOtherStoriesTuringPlutoSupport
 end
 
+# ╔═╡ 5a41cd2e-2a6f-40cf-bdf5-2f355bfda98f
+md"###### The Stan program of the RegressionAndOtherStoriesCmdStanPluto notebook, maximized with Turing.jl's mode finder (`turing_quap`) instead of Stan's optimize; Stan's result is shown at the end of the notebook."
+
 # ╔═╡ 4e858c0e-af1b-44fa-9e9b-663ade98ab1b
 stan_a7 = "
 parameters {
@@ -29,9 +32,6 @@ model {
 	target += 15 + 10*x - 2*x^2;
 }
 ";
-
-# ╔═╡ 5a41cd2e-2a6f-40cf-bdf5-2f355bfda98f
-md"###### The Stan program of the RegressionAndOtherStoriesCmdStanPluto notebook, maximized with Turing.jl's mode finder (`turing_quap`) instead of Stan's optimize; Stan's result is shown at the end of the notebook."
 
 # ╔═╡ 4fef3418-3d4b-4f7d-98ae-758c23cb8de3
 begin
@@ -114,8 +114,8 @@ end
 # ╠═c14a1548-e1a8-11ec-1929-b7d3e09b5073
 # ╠═b946d309-326d-4439-8833-1e663debd3a8
 # ╠═6fd3283b-4e12-4b39-96ac-958dfbdb7d4f
-# ╠═4e858c0e-af1b-44fa-9e9b-663ade98ab1b
 # ╟─5a41cd2e-2a6f-40cf-bdf5-2f355bfda98f
+# ╠═4e858c0e-af1b-44fa-9e9b-663ade98ab1b
 # ╠═4fef3418-3d4b-4f7d-98ae-758c23cb8de3
 # ╠═40d7fb2c-581c-496f-a967-1fac1f73b1d5
 # ╠═287fa913-1eaa-4828-bf5c-8ad6655b60c7

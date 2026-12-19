@@ -361,11 +361,6 @@ model {
 	y ~ normal(mu, sigma);
 }";
 
-# ╔═╡ 2c931278-db26-4ed6-9ddf-06b901fccf26
-begin
-	fake = DataFrame(x = collect(LinRange(1, 10, 10)), y = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55])
-end
-
 # ╔═╡ ce692f94-37ae-41d2-84e3-f45084fa694b
 @model function m8_2(x, y)
 	a ~ Normal(0, 50)
@@ -375,6 +370,11 @@ end
 		y[i] ~ Normal(a + b * x[i], sigma)
 	end
 end;
+
+# ╔═╡ 2c931278-db26-4ed6-9ddf-06b901fccf26
+begin
+	fake = DataFrame(x = collect(LinRange(1, 10, 10)), y = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55])
+end
 
 # ╔═╡ 054a3b3a-6b2e-4e72-b87b-21588d8c046d
 begin
@@ -505,8 +505,8 @@ end
 # ╠═22748059-6cb5-4829-bb03-a7600a8af673
 # ╟─b300c3e8-db6b-4369-bace-ba8ef1e5cb35
 # ╠═e01b2475-ef68-48a8-9e80-7b17a5e2848d
-# ╠═2c931278-db26-4ed6-9ddf-06b901fccf26
 # ╠═ce692f94-37ae-41d2-84e3-f45084fa694b
+# ╠═2c931278-db26-4ed6-9ddf-06b901fccf26
 # ╠═054a3b3a-6b2e-4e72-b87b-21588d8c046d
 # ╠═ebea0c5b-fa4d-4bad-8966-ef25b084ebf5
 # ╠═2eddfc5f-75dd-44c8-8032-925288fe6fb9
