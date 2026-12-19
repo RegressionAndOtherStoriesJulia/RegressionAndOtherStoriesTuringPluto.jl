@@ -10,7 +10,7 @@ This project will work through the examples of [Regression and Other Stories](ht
 
 The models are translations of the Stan models in [RegressionAndOtherStoriesCmdStanPluto](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl), the reference project, whose notebooks were checked against the book. Each translated notebook shows the Stan model, its Turing version and, at the end, both posteriors side by side, with the Stan model run through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7. How Stan constructs map to Turing is described in [docs/Translation.md](docs/Translation.md).
 
-Support functions, the Turing helpers (`turing_sample`, `posterior_df`, `turing_quap`, `pointwise_loglik`, …) and the ROS datasets come from RegressionAndOtherStoriesTuringPlutoSupport.jl (not yet registered). Plots use (Cairo)Makie.jl.
+Support functions, the Turing helpers (`turing_sample`, `posterior_df`, `turing_quap`, `pointwise_loglik`, …) and the ROS datasets come from RegressionAndOtherStoriesTuringPlutoSupport.jl. Plots use (Cairo)Makie.jl.
 
 The project follows [StatisticalRethinkingTuringPluto](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl), which does the same for *Statistical Rethinking*. The overview of all ROS projects is in [RegressionAndOtherStories.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl).
 
@@ -21,15 +21,22 @@ The notebooks need:
 * Julia 1.11 or later.
 * For the Stan comparison cells, a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README. The comparison runs only when the environment variable `ROS_STAN` is `true`; without it the notebooks need neither CmdStan.jl nor CmdStan. This project doesn't depend on CmdStan.jl: for the comparison, add it to your default environment (`julia -e 'using Pkg; Pkg.add("CmdStan")'`), which Julia stacks on the project's environment.
 
-1. Clone this project and its support package into `~/.julia/dev`, next to each other (`Project.toml` finds the support package through `[sources]`), and install the dependencies:
+1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, RegressionAndOtherStoriesTuringPlutoSupport.jl (version 0.1, which loads RegressionAndOtherStories.jl v2 with the datasets), is registered and is installed from the General registry:
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPlutoSupport.jl.git RegressionAndOtherStoriesTuringPlutoSupport
 $ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl.git RegressionAndOtherStoriesTuringPluto
 $ cd RegressionAndOtherStoriesTuringPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
+
+   To work on the support package itself, clone it next to this project and use that copy instead of the registered one:
+
+```
+$ julia --project=. -e 'using Pkg; Pkg.develop(path="../RegressionAndOtherStoriesTuringPlutoSupport")'
+```
+
+   `Pkg.free("RegressionAndOtherStoriesTuringPlutoSupport")` switches back to the registered version.
 
 2. Start a Pluto notebook server from an environment that includes `Pluto`:
 

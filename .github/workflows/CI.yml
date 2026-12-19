@@ -26,7 +26,6 @@ concurrency:
 
 env:
   PROJECT: RegressionAndOtherStoriesTuringPluto
-  SUPPORT: RegressionAndOtherStoriesTuringPlutoSupport
   CMDSTAN_VERSION: "2.40.0"
   CMDSTAN: /home/runner/cmdstan-2.40.0/
 
@@ -59,30 +58,16 @@ jobs:
       # (not a hidden folder: upload-artifact skips those)
       TMPDIR: ${{ github.workspace }}/nblogs
     steps:
-      # The notebooks activate ~/.julia/dev/<project>, and Project.toml finds the
-      # support package next to it through [sources]: check out both and link them there.
+      # The notebooks activate ~/.julia/dev/<project>: check it out and link it there.
+      # The support package and RegressionAndOtherStories.jl come from the General registry.
       - uses: actions/checkout@v7
         with:
           path: ${{ env.PROJECT }}
-      - uses: actions/checkout@v7
-        with:
-          repository: RegressionAndOtherStoriesJulia/${{ env.SUPPORT }}.jl
-          ref: v0.2
-          path: ${{ env.SUPPORT }}
-      # Until it is registered, the support package finds RegressionAndOtherStories.jl
-      # v2 next to it through [sources]
-      - uses: actions/checkout@v7
-        with:
-          repository: RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl
-          ref: v2
-          path: RegressionAndOtherStories
-      - name: Link the project and the packages into ~/.julia/dev
+      - name: Link the project into ~/.julia/dev
         run: |
           mkdir -p "$TMPDIR"   # every later step that runs Julia needs TMPDIR to exist
           mkdir -p ~/.julia/dev
-          for d in $PROJECT $SUPPORT RegressionAndOtherStories; do
-            ln -s "$GITHUB_WORKSPACE/$d" ~/.julia/dev/$d
-          done
+          ln -s "$GITHUB_WORKSPACE/$PROJECT" ~/.julia/dev/$PROJECT
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
