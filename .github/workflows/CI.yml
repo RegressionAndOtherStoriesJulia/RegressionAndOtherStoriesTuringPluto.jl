@@ -1,9 +1,9 @@
-name: CI
+name: Notebooks
 
 # Runs every notebook top to bottom (test/runtests.jl), including the
 # comparisons with Stan (ROS_STAN=true), split over 4 jobs that run in parallel.
 # The slow notebooks listed in test/slow_notebooks.txt only run in the weekly run
-# and in runs started by hand (Actions > CI > Run workflow), which also get a
+# and in runs started by hand (Actions > Notebooks > Run workflow), which also get a
 # longer time limit.
 
 on:

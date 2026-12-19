@@ -1,6 +1,6 @@
 # RegressionAndOtherStoriesTuringPluto.jl
 
-[![CI](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl/actions/workflows/CI.yml)
+[![Notebooks](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPluto.jl/actions/workflows/CI.yml)
 
 > **Status:** new. The chapter notebooks are not there yet: so far the project has one getting-started notebook. [docs/Todo.md](docs/Todo.md) lists the translation status of each notebook.
 
@@ -106,7 +106,7 @@ $ julia --project=. test/runtests.jl
 
 `ROS_NOTEBOOKS` (run only notebooks whose path contains this text; several texts can be given, separated by commas, e.g. `ROS/11,ROS/12`), `ROS_NTASKS` (notebooks run at once, default 4), `ROS_TIMEOUT` (seconds per notebook, default 2400), `ROS_STAN` (`true`: also run the Stan comparisons) and `ROS_SLOW` (`true`: also run the slow notebooks listed in `test/slow_notebooks.txt`, which are otherwise skipped unless `ROS_NOTEBOOKS` is set; `false` skips them also then) control the run. The test runs the cells in the order they are saved in the file, so a cell must come after the cells it uses.
 
-On GitHub, CI (`.github/workflows/CI.yml`) runs the notebooks, with the Stan comparisons, on every push to `main` and on every pull request, split over 4 jobs that run in parallel (chapters 0–10, 11–12, 13–15 and 16–22 with appendix A); the slow notebooks (those over about 12 minutes, listed in `test/slow_notebooks.txt`) are left out there. A weekly run (Sundays) and runs started by hand (Actions > CI > Run workflow) include them and get a 180-minute limit per job instead of 90. If a job fails, its notebook logs are attached to the run. It checks out the support package and RegressionAndOtherStories.jl next to this project, installs CmdStan, and adds CmdStan.jl to the default environment.
+On GitHub, the Notebooks workflow (`.github/workflows/CI.yml`) runs the notebooks, with the Stan comparisons, on every push to `main` and on every pull request, split over 4 jobs that run in parallel (chapters 0–10, 11–12, 13–15 and 16–22 with appendix A); the slow notebooks (those over about 12 minutes, listed in `test/slow_notebooks.txt`) are left out there. A weekly run (Sundays) and runs started by hand (Actions > Notebooks > Run workflow) include them and get a 180-minute limit per job instead of 90. If a job fails, its notebook logs are attached to the run. It checks out the support package and RegressionAndOtherStories.jl next to this project, installs CmdStan, and adds CmdStan.jl to the default environment.
 
 `test/check_notebook.jl` runs one notebook and prints its comparison with Stan:
 
