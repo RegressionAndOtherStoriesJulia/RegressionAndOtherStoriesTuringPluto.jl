@@ -19,7 +19,7 @@ The notebooks need:
 * Julia 1.11 or later.
 * For the Stan comparison cells, a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README. The comparison runs only when the environment variable `ROS_STAN` is `true`; without it the notebooks need neither CmdStan.jl nor CmdStan. This project doesn't depend on CmdStan.jl: for the comparison, add it to your default environment (`julia -e 'using Pkg; Pkg.add("CmdStan")'`), which Julia stacks on the project's environment.
 
-1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, [RegressionAndOtherStoriesTuringPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPlutoSupport.jl) (version 0.1, which loads RegressionAndOtherStories.jl v2 with the datasets), is registered and is installed from the General registry:
+1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, [RegressionAndOtherStoriesTuringPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPlutoSupport.jl) (version 0.2, which loads RegressionAndOtherStories.jl v3 with the datasets), is registered and is installed from the General registry:
 
 ```
 $ cd ~/.julia/dev
