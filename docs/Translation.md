@@ -40,8 +40,8 @@ Turing model below it does the same. The Stan programs
 themselves are run at the end of the notebook with `compare_with_stan`, to
 compare the posteriors. These cells only run when `compare_stan` is `true` (the
 environment variable `ROS_STAN=true`, or set it in its cell); only then is
-CmdStan.jl loaded (`using CmdStan`), which also loads the support package's
-CmdStanExt extension with `compare_with_stan` and the other Stan functions.
+CmdStan.jl loaded (`using CmdStan`), which also loads
+RegressionAndOtherStories.jl's CmdStan extension with `compare_with_stan` and the other Stan functions.
 This project doesn't depend on CmdStan.jl: it comes from the default
 environment, which Julia stacks on the project's environment. The notebook
 ends with `stan_timing`, the elapsed times of both runs:

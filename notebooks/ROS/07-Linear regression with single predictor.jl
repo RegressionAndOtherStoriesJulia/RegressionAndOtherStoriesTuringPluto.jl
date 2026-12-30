@@ -20,7 +20,7 @@ begin
     using CairoMakie
 
 	# Common data files and functions
-	using RegressionAndOtherStoriesTuringPlutoSupport
+	using RegressionAndOtherStories, Turing, MCMCChains
 end
 
 # ╔═╡ f39782c5-a0d0-4546-9e0d-bd0ff6eeaa95

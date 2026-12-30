@@ -8,7 +8,7 @@ This project works through the examples of [Regression and Other Stories](https:
 
 The models are translations of the Stan models in [RegressionAndOtherStoriesCmdStanPluto](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl), the reference project, whose notebooks were checked against the book. Each translated notebook shows every Stan model with its Turing version written out directly below it and, at the end, both posteriors side by side, with the Stan model run through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7. How Stan constructs map to Turing is described in [docs/Translation.md](docs/Translation.md).
 
-Support functions, the Turing helpers (`turing_sample`, `posterior_df`, `turing_quap`, `pointwise_loglik`, …) and the ROS datasets come from [RegressionAndOtherStoriesTuringPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPlutoSupport.jl). Plots use (Cairo)Makie.jl.
+Support functions, the Turing helpers (`turing_sample`, `posterior_df`, `turing_quap`, …) and the ROS datasets come from [RegressionAndOtherStories.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl); the functions for this sampler are an extension of it, which Julia loads when a notebook has `using RegressionAndOtherStories, Turing, MCMCChains`. Plots use (Cairo)Makie.jl.
 
 The project follows [StatisticalRethinkingTuringPluto](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl), which does the same for *Statistical Rethinking*. The overview of all ROS projects is in [RegressionAndOtherStories.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl).
 
@@ -19,7 +19,7 @@ The notebooks need:
 * Julia 1.11 or later.
 * For the Stan comparison cells, a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README. The comparison runs only when the environment variable `ROS_STAN` is `true`; without it the notebooks need neither CmdStan.jl nor CmdStan. This project doesn't depend on CmdStan.jl: for the comparison, add it to your default environment (`julia -e 'using Pkg; Pkg.add("CmdStan")'`), which Julia stacks on the project's environment.
 
-1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, [RegressionAndOtherStoriesTuringPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPlutoSupport.jl) (version 0.2, which loads RegressionAndOtherStories.jl v3 with the datasets), is registered and is installed from the General registry:
+1. Clone this project into `~/.julia/dev` and install the dependencies. RegressionAndOtherStories.jl (version 4, with the datasets) is installed from the General registry:
 
 ```
 $ cd ~/.julia/dev
@@ -44,16 +44,16 @@ julia> Pluto.run()
 
 The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOtherStoriesTuringPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
 
-To work on the support package itself, clone it next to this project and use your clone instead of the registered version:
+To work on RegressionAndOtherStories.jl itself, clone it next to this project and use your clone instead of the registered version:
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesTuringPlutoSupport.jl.git RegressionAndOtherStoriesTuringPlutoSupport
+$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl.git RegressionAndOtherStories
 $ cd RegressionAndOtherStoriesTuringPluto
-$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../RegressionAndOtherStoriesTuringPlutoSupport")'
+$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../RegressionAndOtherStories")'
 ```
 
-`Pkg.free("RegressionAndOtherStoriesTuringPlutoSupport")` goes back to the registered version.
+`Pkg.free("RegressionAndOtherStories")` goes back to the registered version.
 
 ## Notebooks
 
