@@ -2,6 +2,7 @@ name = "RegressionAndOtherStoriesTuringPluto"
 authors = ["Rob J Goedman"]
 
 [deps]
+StatBookSuiteTools = "3f033608-678c-4716-a706-e526136dd12c"
 AlgebraOfGraphics = "cbdf2221-f076-402e-a563-3d30da359d67"
 CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
@@ -26,6 +27,10 @@ StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 StatsModels = "3eaba693-59b7-5ba5-a881-562e759f1c8d"
 Turing = "fce5fe82-541a-59a6-adf8-730c64b5f9a0"
 
+[sources]
+RegressionAndOtherStories = {url = "https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl.git", rev = "79303f931c125f10b996570a5124a0be3d47ad99"}
+StatBookSuiteTools = {url = "https://github.com/StatisticalRethinkingJulia/StatBookSuiteTools.jl.git", rev = "4d238da2783490c2b3861f9743647c19937f5238"}
+
 [compat]
 AlgebraOfGraphics = "0.13"
 CairoMakie = "0.15"
@@ -44,7 +49,7 @@ MCMCChains = "7.8"
 NamedTupleTools = "0.14"
 Optim = "2.3"
 PlutoUI = "0.7"
-RegressionAndOtherStories = "4"
+RegressionAndOtherStories = "4.1"
 StableRNGs = "1.1"
 Statistics = "1"
 StatsBase = "0.34"
