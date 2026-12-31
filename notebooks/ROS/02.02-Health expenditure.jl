@@ -15,7 +15,7 @@ begin
 	using CairoMakie
 	using AlgebraOfGraphics
 
-	using RegressionAndOtherStoriesTuringPlutoSupport
+	using RegressionAndOtherStories, Turing, MCMCChains
 end
 
 # ╔═╡ 816ea79a-1d47-46ba-9c85-f1d9860e6c55

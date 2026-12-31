@@ -15,7 +15,7 @@ begin
 	using GLM
 	using CairoMakie
 	# Support functions, ROS data and Turing.jl
-	using RegressionAndOtherStoriesTuringPlutoSupport
+	using RegressionAndOtherStories, Turing, MCMCChains
 end
 
 # ╔═╡ bccca0c6-aae2-4f67-a001-8bd8636a0fc9

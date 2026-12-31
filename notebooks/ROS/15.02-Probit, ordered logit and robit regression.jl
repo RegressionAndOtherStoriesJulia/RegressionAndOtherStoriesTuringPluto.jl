@@ -22,7 +22,7 @@ begin
 	using CairoMakie
 
 	# Common data files and functions
-	using RegressionAndOtherStoriesTuringPlutoSupport
+	using RegressionAndOtherStories, Turing, MCMCChains
 end
 
 # ╔═╡ 79e9260d-216c-4827-9e9a-b921784363ee
@@ -211,7 +211,7 @@ model {
 begin
 	# Stan's induced_dirichlet_lpdf: a Dirichlet prior on the category probabilities at linear predictor phi,
 	# as a prior on the cutpoints c; the Dirichlet normalizing constant is dropped. ordered_logistic_lpmf is
-	# in the support package
+	# in RegressionAndOtherStories.jl
 	function induced_dirichlet_lpdf(c, alpha, phi)
 		K = length(c) + 1
 		z = phi .- c

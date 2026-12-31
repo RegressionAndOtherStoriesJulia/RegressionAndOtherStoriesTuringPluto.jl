@@ -17,7 +17,7 @@ begin
 
 	using CairoMakie
 	
-	using RegressionAndOtherStoriesTuringPlutoSupport
+	using RegressionAndOtherStories, Turing, MCMCChains
 end
 
 # ╔═╡ 5a41cd2e-2a6f-40cf-bdf5-2f355bfda98f
